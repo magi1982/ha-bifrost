@@ -111,6 +111,7 @@ Home Assistant gives an app only the values of the strongest gateway. The **Bifr
 The bridge reads Bluetooth only. It carries Bifrost's own entities and adds `binary_sensor.bifrost_bridge_connected`. It sends nothing out of Home Assistant. It sends changes every 0.5 s; the option *Send interval* also offers 0.25 s. Without the bridge, Bluetooth locating, calibration and Bluetooth signals are off. Saved calibration points and placements stay stored. Locating → Receivers shows the state and a *Check again* button.
 
 ### New in 0.55
+- **0.55.1 – finished image:** Home Assistant downloads the finished app image instead of building it. Updates are faster; your data stays.
 - **Finished app images:** GitHub builds the app for amd64 and aarch64 with the official Home Assistant builder. A health check lets the watchdog restart Bifrost if its web server stops. Nothing changes in the use of the app.
 - **Bifrost Bridge in the Marketplace:** the bridge is prepared for the Home Assistant Marketplace (categories, checks without exceptions).
 
@@ -568,6 +569,7 @@ Home Assistant gibt einer App nur die Werte des stärksten Gateways. Die Integra
 Die Bridge liest Bluetooth nur. Sie trägt die Entitäten von Bifrost und legt `binary_sensor.bifrost_bridge_connected` an. Sie sendet nichts aus Home Assistant hinaus. Sie sendet alle 0,5 s die Änderungen; die Option *Sendeintervall* bietet auch 0,25 s. Ohne Bridge sind Bluetooth-Ortung, Einmessen und Bluetooth-Signale aus. Gespeicherte Messpunkte und Platzierungen bleiben. Ortung → Empfänger zeigt den Zustand und den Knopf *Erneut prüfen*.
 
 ### Neu in 0.55
+- **0.55.1 – fertiges Image:** Home Assistant lädt das fertige App-Image herunter, statt es zu bauen. Updates sind schneller; deine Daten bleiben.
 - **Fertige App-Images:** GitHub baut die App für amd64 und aarch64 mit dem offiziellen Home-Assistant-Builder. Ein Gesundheits-Check lässt den Watchdog Bifrost neu starten, wenn der Webserver stoppt. Bei der Bedienung ändert sich nichts.
 - **Bifrost Bridge im Marketplace:** Die Bridge ist für den Home-Assistant-Marketplace vorbereitet (Kategorien, Prüfungen ohne Ausnahmen).
 
