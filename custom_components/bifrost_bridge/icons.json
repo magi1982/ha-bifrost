@@ -1,0 +1,26 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "bridge_connected": {
+        "default": "mdi:bridge",
+        "state": {
+          "off": "mdi:link-variant-off"
+        }
+      }
+    },
+    "sensor": {
+      "home_status": {
+        "default": "mdi:home-account",
+        "state": {
+          "home": "mdi:home",
+          "asleep": "mdi:sleep",
+          "leaving": "mdi:home-export-outline",
+          "away": "mdi:home-outline",
+          "arriving": "mdi:home-import-outline",
+          "probably_away": "mdi:home-search-outline",
+          "unclear": "mdi:help-circle-outline"
+        }
+      }
+    }
+  }
+}

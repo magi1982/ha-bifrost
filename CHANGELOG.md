@@ -2,6 +2,21 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.54.0] – 2026-12-06
+
+### Bifrost Bridge: quality scale Platinum (self-assessed)
+- **Same data as before:** the bridge still reads the time of each signal per gateway, so locating stays accurate.
+- **Repair message:** if a Home Assistant update changes the Bluetooth scanner objects, a repair message says what to do. It goes away when the bridge can read again.
+- **Entity names:** the entities now belong to the device *Bifrost* by name (`has_entity_name`). The entity IDs stay the same. A name that starts with "Bifrost" is not doubled.
+- **"Bifrost Bridge connected"** is now a diagnostic entity with a translated name and icon (German and English).
+- **Icons** for the home status follow the state (home, asleep, away …) unless the app sends its own icon.
+- **Diagnostics download:** versions, interval, gateway count and the last error – no Bluetooth addresses and no names.
+- **Strict typing** (`mypy --strict`), the state of the loaded entry in `runtime_data`, the WebSocket commands are registered once per start.
+- README (English and German): option, data updates, use cases, entities, known limits, troubleshooting and removal of the bridge.
+
+### Tests
+- New tests inside Home Assistant for the bridge: setup and options (100 %), unload and reload, every WebSocket command with admin rights, the stream (snapshot, change, gone, reload), entities (names, classes, units, expiry, removal, bad data), the repair message, the card and the diagnostics without addresses or names. CI checks coverage ≥ 95 % and strict typing.
+
 ## [0.53.0] – 2026-12-03
 
 ### Glowing devices on the map (design round "Glowing devices")

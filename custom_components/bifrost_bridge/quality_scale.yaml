@@ -1,0 +1,89 @@
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The bridge has no actions (services); the Bifrost app talks to it over WebSocket.
+  appropriate-polling:
+    status: exempt
+    comment: >-
+      Entities are push only. The Bluetooth values are read from Home Assistant's own scanner lists (no device
+      polling) at the interval the owner picks, only while the Bifrost app is subscribed.
+  brands: done
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency: done
+  docs-actions:
+    status: exempt
+    comment: The bridge has no actions (services).
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure:
+    status: exempt
+    comment: No device or service to connect to; Home Assistant's Bluetooth integration is a dependency.
+  test-before-setup:
+    status: exempt
+    comment: No device or service to connect to.
+  unique-config-entry: done
+  # Silver
+  action-exceptions:
+    status: exempt
+    comment: The bridge has no actions (services).
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: No authentication.
+  test-coverage: done
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: Nothing to discover; the bridge is a helper for the Bifrost app.
+  discovery-update-info:
+    status: exempt
+    comment: Nothing to discover.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: Not a device integration; it works with every Bluetooth gateway Home Assistant knows.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices: done
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: The owner chooses in the Bifrost app which entities exist; each one is wanted.
+  entity-translations: done
+  exception-translations:
+    status: exempt
+    comment: The bridge raises no Home Assistant exceptions; WebSocket errors go to the Bifrost app only.
+  icon-translations: done
+  reconfiguration-flow:
+    status: exempt
+    comment: Nothing to configure at setup; the send interval is an option.
+  repair-issues: done
+  stale-devices: done
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: No external library – Home Assistant and the Python standard library only.
+  inject-websession:
+    status: exempt
+    comment: No HTTP client used.
+  strict-typing: done
