@@ -71,7 +71,7 @@ In parallel the guard watches entries: an entry nothing explains becomes a hint 
 - Signal "house empty confirmed" and "suspicion" as entities ✅ (off by default); ⏳ wiring to the alarm system in Loxone. **Never disarm.**
 
 
-### 0.54 · Bifrost Bridge to quality scale Platinum (maintainer 06.12.: "bring every integration to Platinum") – waiting for "mach es"
+### 0.54 · Bifrost Bridge to quality scale Platinum (maintainer 06.12.: "bring every integration to Platinum") – "mach es" 06.12.
 **Scope:** only the integration `custom_components/bifrost_bridge`. The app itself has no quality scale (it is not an integration). The functions stay the same.
 
 **Check today (0.53.0)** – what is missing for Platinum:
@@ -92,16 +92,16 @@ In parallel the guard watches entries: an entry nothing explains becomes a hint 
 - Without the time, the app cannot see how old a value is. Locating with "fast" gets worse.
 - Platinum has no rule against these fields. A core review would ask for public functions only. See question 1.
 
-**Entities/UI:** no new entities. The names in HA stay the same (see question 2). The app shows no change.
+**Entities/UI:** no new entities. The entity IDs stay the same; the names in HA start with "Bifrost". The app shows no change.
 
 **Limits:**
 - The self-assessment is not an official Home Assistant review. Custom integrations get no official badge.
 - If HA renames the scanner fields, Bluetooth stops until an update. The new repair message says this.
 
-**Open questions:**
-1. Data source: keep the two scanner fields (same data as today, plus repair message) or only public functions (no advert time)?
-2. Entity names: switch to `has_entity_name = True`? The entity IDs stay. The names in HA then start with the device name "Bifrost".
-3. Version: the bridge keeps the app version (0.54.0 for both)?
+**Decided by the maintainer (06.12.):**
+1. Data source: keep the two scanner fields – accurate measuring stays. Add the repair message.
+2. Entity names: switch to `has_entity_name = True`. The entity IDs stay the same.
+3. Version: the bridge keeps the app version (0.54.0 for both).
 
 **Tests:**
 - Config flow: single instance, options with every interval (100 %).
