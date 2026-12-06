@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas (Discussions)
+    url: https://github.com/magi1982/ha-bifrost/discussions
+    about: Ask questions and share how you use Bifrost.
+  - name: Security problem
+    url: https://github.com/magi1982/ha-bifrost/security/policy
+    about: Report security problems privately, not as an issue.

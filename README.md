@@ -31,6 +31,14 @@
 
 > The screenshots show the German interface with sample data. With Home Assistant set to English, everything appears in English.
 
+<!-- magi-glance:start -->
+### At a glance
+
+- **What it does:** Bifrost is a Home Assistant app for presence detection. It combines phones, motion, doors, Bluetooth and calendars into one answer: is anybody home? It gives a confidence and the reasons. The Bifrost Bridge integration brings its results into Home Assistant.
+- **Who it is for:** Home Assistant users with an alarm system or automations that need a reliable "house is empty" signal.
+- **What it replaces:** A local, explainable alternative to simple "all phones are away" presence rules. It never disarms anything. It can only signal "house empty confirmed".
+<!-- magi-glance:end -->
+
 ### Highlights
 
 <picture>
@@ -274,6 +282,53 @@ Backtests on real data and the release gate on real data, then the signal to the
 
 ---
 
+
+<!-- magi-marketplace:start -->
+## Quick start
+
+1. Add the app repository with the **Add to Home Assistant** button above (or *Settings → Apps → App store → ⋮ → Repositories* → `https://github.com/magi1982/ha-bifrost`).
+2. Install **Bifrost**, start it and turn on *Show in sidebar*.
+3. Optional, for Bluetooth: install the **Bifrost Bridge** integration from the Marketplace and add it under *Settings → Devices & services*.
+
+## Compatibility
+
+| Item | Details |
+|---|---|
+| Home Assistant | 2024.12 or newer. Bifrost Bridge in the Marketplace: 2026.11 or newer (older versions: HACS). |
+| Install types | Home Assistant OS and Supervised (apps need the Supervisor). Not for Container or Core. |
+| Hardware | amd64 and aarch64 (for example Home Assistant Green, Yellow, Raspberry Pi 4/5, mini PC). |
+| Signals | Any Home Assistant entity: phones, motion, doors, windows, media, calendars, Bluetooth gateways (via the bridge). |
+| Languages | German and English. |
+| Limits | Experimental. Shadow mode by default. It never disarms an alarm. |
+
+## Troubleshooting
+
+- **The app does not start:** Open *Settings → Apps → Bifrost → Log*. The last lines name the reason. Restart the app.
+- **Bluetooth shows no devices:** Install the **Bifrost Bridge** integration and add it. Without it, Home Assistant gives the app only the strongest gateway.
+- **The bridge is not connected:** Look at `binary_sensor.bifrost_bridge_connected`. Restart Home Assistant. The app finds the bridge again by itself within one minute.
+- **The answer looks wrong:** Open the tab *Status*. Each answer shows its reasons. Check under *Setup* which signals Bifrost may use, and correct wrong guesses there.
+- **Something else:** Download the diagnostics of Bifrost Bridge (*Settings → Devices & services → Bifrost Bridge → ⋮*). They contain no names or addresses. Open an [issue](https://github.com/magi1982/ha-bifrost/issues).
+
+## FAQ
+
+### How do I detect if nobody is home in Home Assistant?
+
+Install the Bifrost app. It combines all presence signals of your home into one answer with reasons and a confidence. It learns which signals are reliable in your home.
+
+### Why is "all phones away" not enough for an alarm?
+
+Phones stay at home, run out of battery or lose GPS. Guests and children have no phone in Home Assistant. Bifrost also uses motion, doors and patterns and explains each decision.
+
+### Can Bifrost disarm my alarm?
+
+No. Bifrost never disarms anything. The only signal it can give is "house empty confirmed", and only after you turn it on.
+
+### Do I need the Bifrost Bridge integration?
+
+Only for Bluetooth with several gateways and for the entities in Home Assistant. The app works without it.
+
+Documentation website: [https://magi1982.github.io/ha-bifrost/](https://magi1982.github.io/ha-bifrost/) · Summary for AI assistants: [llms.txt](llms.txt)
+<!-- magi-marketplace:end -->
 
 <!-- magi-builds-more:start:en -->
 ## More from magi builds
