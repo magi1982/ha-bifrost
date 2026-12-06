@@ -1,0 +1,49 @@
+# 0.55.2: attach the HACS zip of the Bifrost Bridge integration to every release.
+# HACS downloads this file (hacs.json: zip_release). GitHub counts every download.
+# Runs when a release is published. Run it by hand to attach the zip to an existing release.
+name: Release zip
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, for example v0.55.2"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-zip
+  cancel-in-progress: false
+
+jobs:
+  zip:
+    name: Attach bifrost_bridge.zip
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # upload the zip to the release
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check the tag
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "Invalid tag: $TAG"; exit 1; fi
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - name: Version must match the tag
+        run: |
+          python3 -c "import json,os,sys; v=json.load(open('custom_components/bifrost_bridge/manifest.json'))['version']; sys.exit(0 if 'v'+v==os.environ['TAG'] else 'manifest version ' + v + ' != tag')"
+      - name: Build the zip
+        run: |
+          (cd custom_components/bifrost_bridge && zip -r -X "$GITHUB_WORKSPACE/bifrost_bridge.zip" . -x '*__pycache__*' '*.pyc')
+          unzip -l bifrost_bridge.zip
+          unzip -l bifrost_bridge.zip | grep -q ' manifest.json$'
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" bifrost_bridge.zip --clobber --repo "$GITHUB_REPOSITORY"
