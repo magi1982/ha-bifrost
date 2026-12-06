@@ -71,6 +71,46 @@ In parallel the guard watches entries: an entry nothing explains becomes a hint 
 - Signal "house empty confirmed" and "suspicion" as entities ✅ (off by default); ⏳ wiring to the alarm system in Loxone. **Never disarm.**
 
 
+### 0.54 · Bifrost Bridge to quality scale Platinum (maintainer 06.12.: "bring every integration to Platinum") – waiting for "mach es"
+**Scope:** only the integration `custom_components/bifrost_bridge`. The app itself has no quality scale (it is not an integration). The functions stay the same.
+
+**Check today (0.53.0)** – what is missing for Platinum:
+- **Strict typing:** many functions have no types (`# noqa: ANN…`). Target: `mypy --strict` without errors.
+- **Tests inside Home Assistant:** today only the pure logic (`diff.py`, `source.py`) is tested. Target: setup, unload, options, every WebSocket command, entities, card. Coverage ≥ 95 %, config flow 100 %.
+- **runtime-data:** the state lives in `hass.data`. Target: `entry.runtime_data`.
+- **has-entity-name:** today `False`; the app gives the full name. See question 2.
+- **diagnostics:** missing. Target: a download with versions, gateway count, interval, last error. No Bluetooth addresses, no names.
+- **repair-issues:** "HA Bluetooth API changed" is only a log line today. Target: a repair message with the steps.
+- **exception-translations, icon-translations:** missing. Target: `icons.json` and translated errors (DE, EN).
+- **parallel-updates:** missing in `sensor.py` and `binary_sensor.py`. Target: `PARALLEL_UPDATES = 0` (push only).
+- **Docs:** README section for the bridge in EN and DE: data updates, limits, troubleshooting, removal.
+- **`quality_scale.yaml`:** new. Exempt with a reason: polling, reauthentication, reconfiguration, discovery, websession, async dependency (no library).
+
+**Data source – the important point:**
+- `source.py` reads two scanner fields that the HA docs do not list: `discovered_devices_and_advertisement_data` and `discovered_device_timestamps`. Bermuda does the same.
+- The public function `bluetooth.async_scanner_devices_by_address` gives the RSSI per gateway. It does not give the time of the advert, and it needs a known address.
+- Without the time, the app cannot see how old a value is. Locating with "fast" gets worse.
+- Platinum has no rule against these fields. A core review would ask for public functions only. See question 1.
+
+**Entities/UI:** no new entities. The names in HA stay the same (see question 2). The app shows no change.
+
+**Limits:**
+- The self-assessment is not an official Home Assistant review. Custom integrations get no official badge.
+- If HA renames the scanner fields, Bluetooth stops until an update. The new repair message says this.
+
+**Open questions:**
+1. Data source: keep the two scanner fields (same data as today, plus repair message) or only public functions (no advert time)?
+2. Entity names: switch to `has_entity_name = True`? The entity IDs stay. The names in HA then start with the device name "Bifrost".
+3. Version: the bridge keeps the app version (0.54.0 for both)?
+
+**Tests:**
+- Config flow: single instance, options with every interval (100 %).
+- Setup and unload: timer stops, subscriptions end, card file served once.
+- WebSocket: `info`, `subscribe` (snapshot, changes, end), `entities` (add, change, remove), `card_publish`, `card_subscribe`; admin rights.
+- Entities: available or stale, translated home status, device class, unit.
+- Diagnostics without addresses or names; repair message on "API changed" and its removal.
+- CI: `mypy --strict`, coverage ≥ 95 %, config flow 100 %, plus the existing hassfest and HACS checks.
+
 ### 0.53 · Glowing devices like the design round (maintainer 03.12.: "die leuchten und kino und so sind auch gut kannst du auch machen und push") – design source `docs/design/geraete-licht-1.html`
 **Scope** (card 3D and 2D; gradients only; a device glows only while it is on):
 - **TV = TB:** the screen lights up in cyan, with a soft glow on the wall behind and on the floor in front.
