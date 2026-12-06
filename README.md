@@ -186,6 +186,18 @@ Backtests on real data and the release gate on real data, then the signal to the
 
 ---
 
+
+<!-- magi-builds-more:start:en -->
+## More from magi builds
+
+| Project | What it does |
+|---|---|
+| [Family Planer](https://github.com/magi1982/ha-family-planer) | Chores with fair coins, rewards, calendars, school timetable and pets – the family dashboard for Home Assistant. |
+| [Family Lists](https://github.com/magi1982/ha-family-lists) | Every to-do and shopping list, sorted like the aisles of your shop – with an optional secure web page. |
+| [Loxone Logger](https://github.com/magi1982/ha-loxone-logger) | Any Loxone value in Home Assistant through the Loxone UDP logger – no virtual outputs needed. |
+| [Worldmap](https://github.com/magi1982/ha-worldmap) | All your trips on one map – from GPS, photos and Google Timeline, with a travel film and postcards. |
+<!-- magi-builds-more:end:en -->
+
 ## Deutsch
 
 ### Was Bifrost macht
@@ -352,3 +364,14 @@ Backtests und Freigabe auf echten Daten, dann das Signal an die Alarmanlage (1.0
 MIT License
 
 Bundled data / Mitgelieferte Daten: the Bluetooth company list comes from Nordic Semiconductor's [bluetooth-numbers-database](https://github.com/NordicSemiconductor/bluetooth-numbers-database) (BSD-3-Clause, see `bifrost/app/bifrost_app/data/LICENSE.ble_ids.txt`) / die Bluetooth-Herstellerliste stammt aus dieser Datenbank (BSD-3-Clause).
+
+<!-- magi-builds-more:start:de -->
+## Mehr von magi builds
+
+| Projekt | Was es macht |
+|---|---|
+| [Family Planer](https://github.com/magi1982/ha-family-planer) | Ämtli mit fairen Münzen, Belohnungen, Kalender, Stundenplan und Tierchen – das Familien-Dashboard für Home Assistant. |
+| [Family Lists](https://github.com/magi1982/ha-family-lists) | Alle To-do- und Einkaufslisten, sortiert wie die Gänge im Laden – mit optionaler sicherer Webseite. |
+| [Loxone Logger](https://github.com/magi1982/ha-loxone-logger) | Jeder Loxone-Wert in Home Assistant über den Loxone-UDP-Logger – ohne virtuelle Ausgänge. |
+| [Worldmap](https://github.com/magi1982/ha-worldmap) | Alle Reisen auf einer Karte – aus GPS, Fotos und Google Timeline, mit Reisefilm und Postkarten. |
+<!-- magi-builds-more:end:de -->
