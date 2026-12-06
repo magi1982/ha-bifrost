@@ -746,6 +746,13 @@ Today the user picks category **and** role. Since 0.4 Bifrost learns most of wha
 - Only **Blocker** (guest/sleep mode) is a hard rule the user must decide.
 Proposal: the role follows from category + learning; Simple Setup shows only category, "Belongs to" and three switches (counts as activity / prevents "empty" / noise). Technical keeps the role dropdown as override. Engine: Trigger = learned entrance or door to the outside by name.
 
+### Idea (not built, 06.12.) · Count downloads
+- **Integration (`bifrost_bridge`):** every release gets a `bifrost_bridge.zip` (content of `custom_components/bifrost_bridge`) attached by a workflow; `hacs.json` gets `"zip_release": true` and `"filename": "bifrost_bridge.zip"`. HACS then downloads exactly this zip and GitHub counts each download per release (`download_count`). Today there are no release assets, so nothing is counted (HACS downloads the repo archive, which GitHub does not count).
+- **App (`ghcr.io/magi1982/bifrost`):** Home Assistant pulls the image from ghcr.io; the package page on GitHub shows the total downloads (pulls). Note: our own builds and tests pull too.
+- **Limits:** counts downloads, not users – every update counts again; manual installs are missing. For active installs also look at the Home Assistant analytics (only users with analytics on, so a lower bound).
+- **When building:** extend the release workflow (build + attach zip, version in zip = tag); HACS check and hassfest green; a test that checks `hacs.json` and the file name; README EN/DE unchanged for users.
+- **Setting needed?** No – delivery only.
+
 ## 6 · Details
 
 ### 6.1 Data and pre-processing
