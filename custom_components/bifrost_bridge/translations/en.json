@@ -36,6 +36,21 @@
           "unclear": "Unclear"
         }
       }
+    },
+    "binary_sensor": {
+      "bridge_connected": {
+        "name": "Bridge connected",
+        "state": {
+          "on": "Connected",
+          "off": "Not connected"
+        }
+      }
+    }
+  },
+  "issues": {
+    "ha_api_changed": {
+      "title": "Bifrost Bridge cannot read Bluetooth",
+      "description": "Home Assistant {ha_version} changed its Bluetooth scanner objects. The Bifrost Bridge {version} cannot read the gateways, so Bluetooth in Bifrost is off.\n\n1. Update the Bifrost Bridge in HACS.\n2. Restart Home Assistant.\n\nThis message goes away when the bridge can read the gateways again."
     }
   }
 }
