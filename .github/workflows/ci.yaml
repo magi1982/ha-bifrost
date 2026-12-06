@@ -44,13 +44,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+      - name: Logic tests of the bridge (before Home Assistant is installed)
+        run: |
+          pip install pytest pytest-cov
+          pytest -q tests -p no:cacheprovider --cov=custom_components/bifrost_bridge --cov-report=
       - name: Install Home Assistant test tools
         run: |
           pip install -r requirements_bridge_test.txt
           python tools/ha_component_reqs.py bluetooth > /tmp/ha_reqs.txt
           pip install -r /tmp/ha_reqs.txt
       - name: Tests inside Home Assistant (coverage ≥ 95 %)
-        run: pytest -q tests_bridge -p no:cacheprovider -o testpaths=tests_bridge -o asyncio_mode=auto --cov=custom_components/bifrost_bridge --cov-report=term-missing --cov-fail-under=95
+        run: pytest -q tests_bridge -p no:cacheprovider -o testpaths=tests_bridge -o asyncio_mode=auto --cov=custom_components/bifrost_bridge --cov-append --cov-report=term-missing --cov-fail-under=95
       - name: Setup dialog fully covered
         if: always()
         run: coverage report --include="*/config_flow.py" --fail-under=100
