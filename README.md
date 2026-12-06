@@ -2,14 +2,15 @@
   <img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/banner.png" width="100%" alt="Bifrost – is anybody home? Local, explainable presence">
 </p>
 
-# Bifrost
+<h1 align="center">Is anybody home? One clear answer – with reasons.</h1>
+
+<p align="center">Local, explainable presence for Home Assistant: phones, motion, doors and calendars become one answer with a confidence. No cloud. Never disarms.</p>
 
 <p align="center">
-  <a href="https://github.com/magi1982/ha-bifrost/releases"><img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-bifrost%2Fmain%2Fbifrost%2Fconfig.yaml&amp;query=%24.version&amp;label=version&amp;color=1E63E9" alt="Version"></a>
-  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8" alt="Home Assistant app"></a>
-  <a href="https://github.com/magi1982/ha-bifrost/actions/workflows/ci.yaml"><img src="https://github.com/magi1982/ha-bifrost/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/magi1982/ha-bifrost/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
-  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+  <a href="https://github.com/magi1982/ha-bifrost/releases"><img src="https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmagi1982%2Fha-bifrost%2Fmain%2Fbifrost%2Fconfig.yaml&amp;query=%24.version&amp;label=version&amp;color=1E63E9&amp;style=for-the-badge" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8?style=for-the-badge" alt="Home Assistant app"></a>
+  <a href="https://github.com/magi1982/ha-bifrost/actions/workflows/ci.yaml"><img src="https://img.shields.io/github/actions/workflow/status/magi1982/ha-bifrost/ci.yaml?branch=main&amp;label=CI&amp;style=for-the-badge" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-bifrost/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
 **Local, explainable presence detection for Home Assistant.**
@@ -17,30 +18,34 @@
 
 > ⚠️ **Experimental.** Bifrost runs in *shadow mode*: it observes, learns and explains. The only signal it can ever give your alarm is “house empty confirmed” – and only after you switch it on and the balance has been green for 30 days. Bifrost never disarms anything.
 
-<p align="center">🇬🇧 English · 🇩🇪 <a href="README.de.md">Deutsch</a></p>
+<p align="center">
+  <a href="README.md"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/pill-en-on.png" height="32" alt="English"></a>
+  <a href="README.de.md"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/pill-de-off.png" height="32" alt="Deutsch"></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/stats-en-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/stats-en-light.png" width="100%" alt="Key figures">
+</picture>
 
 ---
 
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-01-status-dark.png">
-  <img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-01-status.png" width="100%" alt="Status">
-</picture>
 
 > The screenshots show the German interface with sample data. With Home Assistant set to English, everything appears in English.
 
 ### Highlights
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-02-dashboard-karte.png" width="100%" alt="Dashboard card"><br><b>Dashboard card</b><br><sub>The house in 3D with the people and what happens now.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-03-rueckfragen.png" width="100%" alt="Questions for you"><br><b>Questions for you</b><br><sub>Bifrost asks instead of guessing – Yes, No, Maybe or Don’t know.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-04-freigabe.png" width="100%" alt="Release"><br><b>Release</b><br><sub>Only when every check is green may Bifrost report “house empty confirmed”. It never disarms.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-05-gewohnheiten.png" width="100%" alt="Routines"><br><b>Routines</b><br><sub>Bifrost learns by itself which paths and doors are normal in your home.</sub></td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/tiles-en-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/tiles-en-light.png" width="100%" alt="Highlights">
+</picture>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmagi1982%2Fha-bifrost"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/btn-install-en.png" height="48" alt="Add to Home Assistant"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/btn-coffee-en.png" height="48" alt="Buy me a coffee"></a>
+  <br>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-bifrost&category=integration"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/btn-bridge-en.png" height="40" alt="Bifrost Bridge (HACS)"></a>
+</p>
 
 
 ### What Bifrost does
@@ -202,23 +207,19 @@ New entities: `binary_sensor.bifrost_suspicious_entry`, `binary_sensor.bifrost_e
 
 ### Installation
 
-<table>
-  <tr>
-    <td width="58%" valign="top">
-      <ol>
-        <li>In Home Assistant open <b>Settings → Apps → App store → ⋮ → Repositories</b>.</li>
-        <li>Add <code>https://github.com/magi1982/ha-bifrost</code>.</li>
-        <li>Install <b>Bifrost</b>, start it and open it from the sidebar.</li>
-        <li>Go to <b>Setup</b> and look at the suggestions. Switch on what Bifrost may use, correct wrong guesses. That's it.</li>
-      </ol>
-    </td>
-    <td width="42%" valign="top">
-      <b>☕ Buy me a coffee</b>
-      <p>Enjoy Bifrost? A coffee keeps magi builds going – thank you!</p>
-      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmagi1982%2Fha-bifrost"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/btn-install-en.png" height="48" alt="Add to Home Assistant"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/btn-coffee-en.png" height="48" alt="Buy me a coffee"></a>
+  <br>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=magi1982&repository=ha-bifrost&category=integration"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/btn-bridge-en.png" height="40" alt="Bifrost Bridge (HACS)"></a>
+</p>
+
+  <ol>
+    <li>In Home Assistant open <b>Settings → Apps → App store → ⋮ → Repositories</b>.</li>
+    <li>Add <code>https://github.com/magi1982/ha-bifrost</code>.</li>
+    <li>Install <b>Bifrost</b>, start it and open it from the sidebar.</li>
+    <li>Go to <b>Setup</b> and look at the suggestions. Switch on what Bifrost may use, correct wrong guesses. That's it.</li>
+  </ol>
 
 #### Bifrost Bridge
 Bluetooth needs the **Bifrost Bridge** integration from the same repository. Home Assistant gives an app only the values of the strongest gateway; the bridge gives Bifrost the values of all gateways.
@@ -279,10 +280,10 @@ Backtests on real data and the release gate on real data, then the signal to the
 <!-- magi-builds-more:start:en -->
 ## More from magi builds
 
-| Project | What it does |
-|---|---|
-| [Family Planer](https://github.com/magi1982/ha-family-planer) | Chores with fair coins, rewards, calendars, school timetable and pets – the family dashboard for Home Assistant. |
-| [Family Lists](https://github.com/magi1982/ha-family-lists) | Every to-do and shopping list, sorted like the aisles of your shop – with an optional secure web page. |
-| [Loxone Logger](https://github.com/magi1982/ha-loxone-logger) | Any Loxone value in Home Assistant through the Loxone UDP logger – no virtual outputs needed. |
-| [Worldmap](https://github.com/magi1982/ha-worldmap) | All your trips on one map – from GPS, photos and Google Timeline, with a travel film and postcards. |
+<p>
+  <a href="https://github.com/magi1982/ha-family-planer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/more-fp-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/more-fp-en-light.png" width="49%" alt="Family Planer"></picture></a>
+  <a href="https://github.com/magi1982/ha-family-lists"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/more-fl-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/more-fl-en-light.png" width="49%" alt="Family Lists"></picture></a>
+  <a href="https://github.com/magi1982/ha-loxone-logger"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/more-ll-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/more-ll-en-light.png" width="49%" alt="Loxone Logger"></picture></a>
+  <a href="https://github.com/magi1982/ha-worldmap"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/more-wm-en-dark.png"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/readme/more-wm-en-light.png" width="49%" alt="Worldmap"></picture></a>
+</p>
 <!-- magi-builds-more:end:en -->
