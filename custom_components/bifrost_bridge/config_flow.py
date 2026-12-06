@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import voluptuous as vol
-from homeassistant import config_entries
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 
 from .const import CONF_INTERVAL, DOMAIN
 from .diff import DEFAULT_INTERVAL, INTERVALS
 
 
-class BifrostBridgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class BifrostBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    async def async_step_user(self, user_input=None):  # noqa: ANN001, ANN201
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
         if user_input is not None:
@@ -22,12 +24,12 @@ class BifrostBridgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry):  # noqa: ANN001, ANN205
+    def async_get_options_flow(config_entry: ConfigEntry) -> BifrostBridgeOptionsFlow:
         return BifrostBridgeOptionsFlow()
 
 
-class BifrostBridgeOptionsFlow(config_entries.OptionsFlow):
-    async def async_step_init(self, user_input=None):  # noqa: ANN001, ANN201
+class BifrostBridgeOptionsFlow(OptionsFlow):
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(data={CONF_INTERVAL: float(user_input[CONF_INTERVAL])})
         cur = self.config_entry.options.get(CONF_INTERVAL, DEFAULT_INTERVAL)

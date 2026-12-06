@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from typing import Any
 
 PROTOCOL = 1  # the app checks this number; raise it only for a breaking change of the message format
 MAX_PER_SCANNER = 2000  # newest devices per gateway, the rest is left out
@@ -23,9 +24,9 @@ class Reading:
     rssi: int
     mono: float
     name: str = ""
-    mfr: tuple = ()  # ((company id, hex), …) sorted
-    svc: tuple = ()  # ((uuid, hex), …) sorted
-    uuids: tuple = ()
+    mfr: tuple[Any, ...] = ()  # ((company id, hex), …) sorted
+    svc: tuple[Any, ...] = ()  # ((uuid, hex), …) sorted
+    uuids: tuple[Any, ...] = ()
     tx: int | None = None
 
 
@@ -50,7 +51,7 @@ def limit(readings: dict[str, Reading], n: int = MAX_PER_SCANNER) -> dict[str, R
     return dict(keep)
 
 
-def _row(source: str, addr: str, r: Reading, mono_now: float, wall_now: float, full: bool) -> dict:
+def _row(source: str, addr: str, r: Reading, mono_now: float, wall_now: float, full: bool) -> dict[str, Any]:
     row = {"source": source, "address": addr, "rssi": r.rssi, "time": wall_time(r.mono, mono_now, wall_now)}
     if full:
         if r.name:
@@ -66,7 +67,7 @@ def _row(source: str, addr: str, r: Reading, mono_now: float, wall_now: float, f
     return row
 
 
-def _meta(r: Reading) -> tuple:
+def _meta(r: Reading) -> tuple[Any, ...]:
     return (r.name, r.mfr, r.svc, r.uuids, r.tx)
 
 
@@ -75,10 +76,10 @@ class Differ:
 
     def __init__(self) -> None:
         self.sent: dict[tuple[str, str], Reading] = {}
-        self.scanners: dict[str, str] = {}
+        self.scanners: dict[str, tuple[str, str | None]] = {}
         self.started = False
 
-    def step(self, scanners: list[Scanner], mono_now: float, wall_now: float) -> dict | None:
+    def step(self, scanners: list[Scanner], mono_now: float, wall_now: float) -> dict[str, Any] | None:
         """One poll. Returns the change message, or None when nothing changed (the first call is the snapshot)."""
         snapshot = not self.started
         self.started = True
@@ -94,7 +95,7 @@ class Differ:
                 add.append(_row(key[0], key[1], r, mono_now, wall_now, full=old is None or _meta(old) != _meta(r)))
         for key in self.sent.keys() - now.keys():
             remove.append({"source": key[0], "address": key[1]})
-        msg: dict = {}
+        msg: dict[str, Any] = {}
         if snapshot or names != self.scanners:
             last = {}
             for s in scanners:
@@ -113,17 +114,17 @@ class Differ:
         return msg or None
 
 
-def size(obj: dict) -> int:
+def size(obj: dict[str, Any]) -> int:
     return len(json.dumps(obj, separators=(",", ":")).encode())
 
 
-def split(msg: dict, max_bytes: int = MAX_BYTES) -> list[dict]:
+def split(msg: dict[str, Any], max_bytes: int = MAX_BYTES) -> list[dict[str, Any]]:
     """Cut a change message into parts of at most max_bytes. Scanners and the snapshot flag go with the first part."""
     if size(msg) <= max_bytes:
         return [msg]
     head = {k: v for k, v in msg.items() if k not in ("add", "remove")}
-    parts: list[dict] = []
-    cur: dict = dict(head)
+    parts: list[dict[str, Any]] = []
+    cur: dict[str, Any] = dict(head)
     cur_size = size(cur)
     for key in ("remove", "add"):
         for row in msg.get(key) or []:
@@ -143,6 +144,6 @@ def split(msg: dict, max_bytes: int = MAX_BYTES) -> list[dict]:
     return parts
 
 
-def info(version: str, ha_version: str, scanners: int, interval: float, error: str | None = None) -> dict:
+def info(version: str, ha_version: str, scanners: int, interval: float, error: str | None = None) -> dict[str, Any]:
     # "entities": 0.27.1 – the bridge can carry Bifrost's own entities (the app then stops using MQTT)
     return {"version": version, "protocol": PROTOCOL, "ha_version": ha_version, "scanners": scanners, "interval": interval, "error": error, "entities": True}
