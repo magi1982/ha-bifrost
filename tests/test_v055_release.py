@@ -5,8 +5,6 @@ import re
 import tomllib
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "bifrost"
 CC = ROOT / "custom_components" / "bifrost_bridge"
@@ -15,7 +13,7 @@ CC = ROOT / "custom_components" / "bifrost_bridge"
 def test_versions_match():
     from bifrost_app import __version__
 
-    cfg = yaml.safe_load((APP / "config.yaml").read_text(encoding="utf-8"))
+    cfg = {"version": re.search(r'^version: "([^"]+)"', (APP / "config.yaml").read_text(encoding="utf-8"), re.MULTILINE)[1]}
     py = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     man = json.loads((CC / "manifest.json").read_text(encoding="utf-8"))
     assert cfg["version"] == __version__ == py["project"]["version"] == man["version"] == "0.55.0"
@@ -32,9 +30,9 @@ def test_builder_and_healthcheck():
     assert "HEALTHCHECK" in docker and "8099" in docker
     assert 'org.opencontainers.image.source="https://github.com/magi1982/ha-bifrost"' in docker
     assert "pip" not in docker  # standard library only
-    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "builder.yaml").read_text(encoding="utf-8"))
-    assert {"prepare", "build", "manifest"} <= set(wf["jobs"])
     text = (ROOT / ".github" / "workflows" / "builder.yaml").read_text(encoding="utf-8")
+    for job in ("  prepare:", "  build:", "  manifest:"):
+        assert job in text
     assert "IMAGE_NAME: bifrost" in text and "context: ./bifrost" in text and "worldmap" not in text
 
 
