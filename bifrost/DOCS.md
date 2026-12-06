@@ -103,7 +103,7 @@ The **Bifrost Bridge** (HACS) carries Bifrost's entities under the device **Bifr
 ### Bifrost Bridge (0.25, needed for Bluetooth)
 Home Assistant gives an app only the values of the strongest gateway. The **Bifrost Bridge** integration gives Bifrost the values of all gateways.
 1. Open **HACS → ⋮ → Custom repositories**.
-2. Add `https://github.com/magi1982/bifrost`, type **Integration**.
+2. Add `https://github.com/magi1982/ha-bifrost`, type **Integration**.
 3. Install **Bifrost Bridge**.
 4. Restart Home Assistant.
 5. Open **Settings → Devices & services → Add integration → Bifrost Bridge**.
@@ -553,7 +553,7 @@ Die **Bifrost Bridge** (HACS) trägt Bifrosts Entitäten unter dem Gerät **Bifr
 ### Bifrost Bridge (0.25, nötig für Bluetooth)
 Home Assistant gibt einer App nur die Werte des stärksten Gateways. Die Integration **Bifrost Bridge** gibt Bifrost die Werte aller Gateways.
 1. Öffne **HACS → ⋮ → Benutzerdefinierte Repositories**.
-2. Füge `https://github.com/magi1982/bifrost` hinzu, Typ **Integration**.
+2. Füge `https://github.com/magi1982/ha-bifrost` hinzu, Typ **Integration**.
 3. Installiere **Bifrost Bridge**.
 4. Starte Home Assistant neu.
 5. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bifrost Bridge**.

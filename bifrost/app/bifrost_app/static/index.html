@@ -3272,7 +3272,7 @@ function bindLiveList(){var box=document.getElementById("liveList");if(!box)retu
 
 /* ---------- 0.11c Bluetooth nearby (Setup) ---------- */
 var BLE_KIND={phone:"phone",watch:"dev",audio:"dev",tv:"dev",sensor:"dev",tag:"key",pc:"dev",car:"car",android:"phone",band:"dev",device:"dev",samsung:"dev"};
-var BRIDGE_REPO="https://github.com/magi1982/bifrost";
+var BRIDGE_REPO="https://github.com/magi1982/ha-bifrost";
 /* 0.25: without the Bifrost Bridge there is no Bluetooth – one card with the reason and the steps */
 function bridgeCard(st){var br=st.bridge||{},s=br.state||"unknown";if(s==="ok")return "";
   var why=s==="not_set_up"?t("br_not_set_up"):s==="old"?fmtK("br_old",{v:br.version||"–",need:br.need||"–"}):s==="error"?(br.error==="ha_api_changed"?t("br_api"):fmtK("br_error",{e:br.error||"–"})):"";
