@@ -45,7 +45,10 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install Home Assistant test tools
-        run: pip install -r requirements_bridge_test.txt
+        run: |
+          pip install -r requirements_bridge_test.txt
+          python tools/ha_component_reqs.py bluetooth > /tmp/ha_reqs.txt
+          pip install -r /tmp/ha_reqs.txt
       - name: Tests inside Home Assistant (coverage ≥ 95 %)
         run: pytest -q tests_bridge -p no:cacheprovider -o testpaths=tests_bridge -o asyncio_mode=auto --cov=custom_components/bifrost_bridge --cov-report=term-missing --cov-fail-under=95
       - name: Setup dialog fully covered
