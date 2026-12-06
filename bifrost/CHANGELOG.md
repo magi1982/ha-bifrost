@@ -2,6 +2,12 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.55.2] – 2026-12-06
+
+### Bridge: release zip for HACS
+- **Release zip:** every release now has the file `bifrost_bridge.zip`. HACS downloads this file (`hacs.json`: `zip_release`). GitHub counts the downloads per release. Install and update stay the same.
+- The workflow `release-zip.yaml` builds the zip when you publish a release. The version in `manifest.json` must match the tag.
+
 ## [0.55.1] – 2026-12-06
 
 ### App: finished image
