@@ -163,6 +163,25 @@ Bluetooth needs the **Bifrost Bridge** integration from the same repository. Hom
 
 The bridge reads Bluetooth only, carries Bifrost's own entities and sends nothing out of Home Assistant.
 
+**Option:** *Send interval* – 0.5 s (default) or 0.25 s. A shorter interval moves the dots faster and uses a little more CPU.
+
+**How data updates:** the bridge reads the Bluetooth lists of all gateways in Home Assistant at the send interval. It does this only while the Bifrost app is connected. It sends only the changes. The app pushes its entities; nothing is polled.
+
+**Use cases:** Bluetooth locating with every gateway in the house; Bifrost's entities (for example `sensor.bifrost_home_status`) for automations; the dashboard card `custom:bifrost-floor-card`.
+
+**Entities:** the app chooses its entities; they belong to the device *Bifrost*. *Bifrost Bridge connected* (diagnostic) is on while the app uses Bluetooth. An entity without a new value for its time limit is unavailable.
+
+**Known limits:**
+- The bridge reads two fields of Home Assistant's Bluetooth scanner objects that the developer docs do not list (Bermuda reads them too). Only they give the time of each signal per gateway. If a Home Assistant update changes them, a repair message appears and Bluetooth in Bifrost is off until a bridge update.
+- The quality scale **Platinum** is a self-assessment ([quality_scale.yaml](custom_components/bifrost_bridge/quality_scale.yaml)). Custom integrations get no official badge.
+
+**Troubleshooting:**
+- *Bifrost says "Bluetooth needs the Bifrost Bridge":* add the integration (step 3) and restart the app.
+- *Repair message "Bifrost Bridge cannot read Bluetooth":* update the bridge in HACS and restart Home Assistant.
+- *Something else:* download the diagnostics (**Settings → Devices & services → Bifrost Bridge → ⋮**). They contain no Bluetooth addresses and no names.
+
+**Removal:** **Settings → Devices & services → Bifrost Bridge → ⋮ → Delete**, then remove it in HACS and restart Home Assistant. Bluetooth in Bifrost is off without the bridge.
+
 ### Options
 | Option | Default | Description |
 |---|---|---|
@@ -338,6 +357,25 @@ Bluetooth braucht die Integration **Bifrost Bridge** aus demselben Repository. H
 3. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bifrost Bridge**.
 
 Die Bridge liest Bluetooth nur, trägt die Entitäten von Bifrost und sendet nichts aus Home Assistant hinaus.
+
+**Option:** *Sendeintervall* – 0,5 s (Standard) oder 0,25 s. Ein kürzeres Intervall bewegt die Punkte schneller und braucht etwas mehr CPU.
+
+**Wie Daten aktualisiert werden:** Die Bridge liest im Sendeintervall die Bluetooth-Listen aller Gateways in Home Assistant. Sie macht das nur, solange die Bifrost-App verbunden ist. Sie sendet nur die Änderungen. Die App schickt ihre Entitäten selbst; nichts wird abgefragt.
+
+**Anwendungsfälle:** Bluetooth-Ortung mit jedem Gateway im Haus; die Entitäten von Bifrost (zum Beispiel `sensor.bifrost_home_status`) für Automationen; die Dashboard-Karte `custom:bifrost-floor-card`.
+
+**Entitäten:** Die App wählt ihre Entitäten; sie gehören zum Gerät *Bifrost*. *Bifrost Bridge verbunden* (Diagnose) ist an, solange die App Bluetooth nutzt. Eine Entität ohne neuen Wert in ihrer Frist ist nicht verfügbar.
+
+**Bekannte Grenzen:**
+- Die Bridge liest zwei Felder der Bluetooth-Scanner-Objekte von Home Assistant, die nicht in der Entwickler-Doku stehen (Bermuda liest sie auch). Nur sie geben die Zeit jedes Signals pro Gateway. Ändert ein Home-Assistant-Update sie, erscheint eine Reparatur-Meldung. Bluetooth in Bifrost ist dann aus, bis eine neue Bridge kommt.
+- Die Qualitätsstufe **Platinum** ist eine Selbsteinschätzung ([quality_scale.yaml](custom_components/bifrost_bridge/quality_scale.yaml)). Eigene Integrationen bekommen kein offizielles Abzeichen.
+
+**Hilfe bei Problemen:**
+- *Bifrost meldet „Bluetooth braucht die Bifrost Bridge“:* Füge die Integration hinzu (Schritt 3) und starte die App neu.
+- *Reparatur-Meldung „Bifrost Bridge kann Bluetooth nicht lesen“:* Aktualisiere die Bridge in HACS und starte Home Assistant neu.
+- *Etwas anderes:* Lade die Diagnose herunter (**Einstellungen → Geräte & Dienste → Bifrost Bridge → ⋮**). Sie enthält keine Bluetooth-Adressen und keine Namen.
+
+**Entfernen:** **Einstellungen → Geräte & Dienste → Bifrost Bridge → ⋮ → Löschen**, dann in HACS entfernen und Home Assistant neu starten. Ohne Bridge ist Bluetooth in Bifrost aus.
 
 ### Optionen
 | Option | Standard | Beschreibung |

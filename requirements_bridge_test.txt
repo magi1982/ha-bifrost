@@ -1,0 +1,4 @@
+# Tools for the Bifrost Bridge tests inside Home Assistant (CI job "bridge-ha"). The bridge itself needs nothing.
+pytest-homeassistant-custom-component
+pytest-cov
+mypy

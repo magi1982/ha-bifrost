@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from typing import Any
 
 MAX_BYTES = 512 * 1024
 MAX_FLOORS = 8
@@ -65,7 +66,7 @@ def _f(v: object, lo: float = COORD[0], hi: float = COORD[1]) -> float:
     return round(min(hi, max(lo, float(v))), 2)
 
 
-def _list(v: object, n: int) -> list:
+def _list(v: object, n: int) -> list[Any]:
     if v is None:
         return []
     if not isinstance(v, list):
@@ -87,10 +88,10 @@ def _word(v: object, allowed: tuple[str, ...] | None = None) -> str | None:
     return v
 
 
-def _mark(m: object) -> dict:
+def _mark(m: object) -> dict[str, Any]:
     if not isinstance(m, dict) or m.get("kind") not in ("door", "window"):
         raise CardDataError("mark: door or window")
-    out: dict = {"kind": m["kind"], "x": _f(m.get("x")), "y": _f(m.get("y"))}
+    out: dict[str, Any] = {"kind": m["kind"], "x": _f(m.get("x")), "y": _f(m.get("y"))}
     if m.get("r") in (45, 90, 135):
         out["r"] = m["r"]
     for key, allowed in (("opening", OPENINGS), ("hinge", ("left", "right")), ("swing", ("in", "out")), ("contact", ("door", "garage_door", "window", "opening")), ("side", ("a", "b"))):
@@ -110,7 +111,7 @@ def _mark(m: object) -> dict:
     return out
 
 
-def _floor(f: object) -> dict:
+def _floor(f: object) -> dict[str, Any]:
     if not isinstance(f, dict):
         raise CardDataError("floor: object expected")
     rooms, n = [], 0
@@ -121,7 +122,7 @@ def _floor(f: object) -> dict:
         n += len(rects)
         if not rects or n > MAX_RECTS:
             continue
-        room = {"area": _s(r.get("area")), "rects": rects}
+        room: dict[str, Any] = {"area": _s(r.get("area")), "rects": rects}
         if r.get("outside") is True:
             room["outside"] = True
         for key in ("temp", "hum"):  # 0.35.1: the owner's sensors for this room
@@ -181,9 +182,9 @@ def _floor(f: object) -> dict:
         if not (isinstance(p, list) and len(p) == 4):
             raise CardDataError("open wall: [x1, y1, x2, y2]")
         opens.append([_f(v) for v in p])
-    al = f.get("align") if isinstance(f.get("align"), dict) else {}
+    al: dict[str, Any] = f["align"] if isinstance(f.get("align"), dict) else {}
     level = f.get("level")
-    out = {
+    out: dict[str, Any] = {
         "name": _s(f.get("name")),
         "level": level if isinstance(level, int) and not isinstance(level, bool) and -10 <= level <= 50 else None,
         "w": _f(f.get("w"), 1, 200),
@@ -222,7 +223,7 @@ def _floor(f: object) -> dict:
             out[key] = _f(f[key], lo, hi)
     info = []
     for it in _list(f.get("stair_info"), len(out["stairs"])):
-        row: dict = {}
+        row: dict[str, Any] = {}
         if isinstance(it, dict):
             if it.get("dir") in ("up", "down"):
                 row["dir"] = it["dir"]
@@ -242,7 +243,7 @@ def _floor(f: object) -> dict:
 _LINK_DOMS = ("light", "media_player", "switch", "device_tracker", "binary_sensor", "input_boolean", "fan", "select", "sensor", "climate")  # 0.36.4; 0.53: climate for a fireplace
 
 
-def _furn_extra(fu: dict, item: dict) -> None:
+def _furn_extra(fu: dict[str, Any], item: dict[str, Any]) -> None:
     """0.36: corner sofa, pergola (roof, side blinds, height) and pool values – as the app checks them."""
     if fu.get("back") in (0, 1, 2, 3) and not isinstance(fu.get("back"), bool):  # 0.36.8: side at the wall after a turn
         item["back"] = fu["back"]
@@ -261,7 +262,7 @@ def _furn_extra(fu: dict, item: dict) -> None:
         roof = fu.get("roof")
         if isinstance(roof, str) and _ENTITY.match(roof) and roof.startswith("cover."):
             item["roof"] = roof
-        sides = fu.get("sides") if isinstance(fu.get("sides"), dict) else {}
+        sides: dict[str, Any] = fu["sides"] if isinstance(fu.get("sides"), dict) else {}
         ok = {k: v for k, v in sides.items() if k in ("top", "right", "bottom", "left") and isinstance(v, str) and _ENTITY.match(v) and v.startswith("cover.")}
         if ok:
             item["sides"] = ok
@@ -280,7 +281,7 @@ def _furn_extra(fu: dict, item: dict) -> None:
             item["values"] = vals
 
 
-def _glow(d: dict, out: dict) -> None:
+def _glow(d: dict[str, Any], out: dict[str, Any]) -> None:
     """0.35: glow radius (m) and strength (%) of a lamp, as the app checks it."""
     if d.get("glow_r") is not None:
         out["glow_r"] = _f(d["glow_r"], 0.5, 8)
@@ -300,10 +301,10 @@ _WEATHER = {
 }
 
 
-def _colors(c: object) -> dict | None:
+def _colors(c: object) -> dict[str, Any] | None:
     if not isinstance(c, dict):
         return None
-    out = {}
+    out: dict[str, Any] = {}
     for scheme in ("light", "dark"):
         part = c.get(scheme)
         if isinstance(part, dict):
@@ -321,7 +322,7 @@ def _colors(c: object) -> dict | None:
     return out or None
 
 
-def clean_map(m: object) -> dict:
+def clean_map(m: object) -> dict[str, Any]:
     if not isinstance(m, dict):
         raise CardDataError("map: object expected")
     prot = m.get("protection")
@@ -341,14 +342,14 @@ def clean_map(m: object) -> dict:
     return out
 
 
-def clean_live(v: object) -> dict:
+def clean_live(v: object) -> dict[str, Any]:
     if not isinstance(v, dict):
         raise CardDataError("live: object expected")
     people = []
     for p in _list(v.get("people"), MAX_PEOPLE):
         if not isinstance(p, dict):
             raise CardDataError("person: object expected")
-        row: dict = {"name": _s(p.get("name"), 40), "place": "room" if p.get("place") == "room" else "house", "dev": _word(p.get("dev")) or "phone"}
+        row: dict[str, Any] = {"name": _s(p.get("name"), 40), "place": "room" if p.get("place") == "room" else "house", "dev": _word(p.get("dev")) or "phone"}
         for key in ("floor", "area"):
             if isinstance(p.get(key), str):
                 row[key] = p[key][:60]
@@ -369,11 +370,11 @@ def clean_live(v: object) -> dict:
     return {"ts": _s(v.get("ts") or "", 40), "people": people, "ble": ble, "visitors": visitors}
 
 
-def accept(msg: dict) -> dict:
+def accept(msg: dict[str, Any]) -> dict[str, Any]:
     """Check a card_publish message. Returns {map?, live?}; raises CardDataError."""
     if len(json.dumps(msg, separators=(",", ":"), default=str)) > MAX_BYTES:
         raise CardDataError("message too large")
-    out: dict = {}
+    out: dict[str, Any] = {}
     if msg.get("map") is not None:
         out["map"] = clean_map(msg["map"])
     if msg.get("live") is not None:

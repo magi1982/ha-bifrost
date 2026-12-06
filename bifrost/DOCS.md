@@ -110,6 +110,9 @@ Home Assistant gives an app only the values of the strongest gateway. The **Bifr
 
 The bridge reads Bluetooth only. It carries Bifrost's own entities and adds `binary_sensor.bifrost_bridge_connected`. It sends nothing out of Home Assistant. It sends changes every 0.5 s; the option *Send interval* also offers 0.25 s. Without the bridge, Bluetooth locating, calibration and Bluetooth signals are off. Saved calibration points and placements stay stored. Locating → Receivers shows the state and a *Check again* button.
 
+### New in 0.54
+- **Bifrost Bridge, quality scale Platinum:** a repair message if a Home Assistant update stops the Bluetooth values, a diagnostics download without addresses or names, and translated names and icons. The entity IDs stay the same; the names start with "Bifrost".
+
 ### New in 0.53
 - **Glowing devices:** a TV, a projector, a monitor, a wall display, a fireplace and an aquarium glow on the map while they are on. Add them in the map editor under "Furnish" and choose their on entity.
 
@@ -559,6 +562,9 @@ Home Assistant gibt einer App nur die Werte des stärksten Gateways. Die Integra
 5. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bifrost Bridge**.
 
 Die Bridge liest Bluetooth nur. Sie trägt die Entitäten von Bifrost und legt `binary_sensor.bifrost_bridge_connected` an. Sie sendet nichts aus Home Assistant hinaus. Sie sendet alle 0,5 s die Änderungen; die Option *Sendeintervall* bietet auch 0,25 s. Ohne Bridge sind Bluetooth-Ortung, Einmessen und Bluetooth-Signale aus. Gespeicherte Messpunkte und Platzierungen bleiben. Ortung → Empfänger zeigt den Zustand und den Knopf *Erneut prüfen*.
+
+### Neu in 0.54
+- **Bifrost Bridge, Qualitätsstufe Platinum:** eine Reparatur-Meldung, wenn ein Home-Assistant-Update die Bluetooth-Werte stoppt, ein Diagnose-Download ohne Adressen und Namen sowie übersetzte Namen und Symbole. Die Entitäts-IDs bleiben gleich; die Namen beginnen mit „Bifrost“.
 
 ### Neu in 0.53
 - **Leuchtende Geräte:** TV, Beamer, Bildschirm, Wanddisplay, Kamin und Aquarium leuchten auf der Karte, solange sie an sind. Füge sie im Karten-Editor unter „Einrichten“ hinzu. Wähle dann ihre Ein-Entität.

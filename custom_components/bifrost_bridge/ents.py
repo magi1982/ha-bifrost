@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+from typing import Any
 
 ENTITY_ID = re.compile(r"^(sensor|binary_sensor)\.bifrost_[a-z0-9_]{1,80}$")
 UID = re.compile(r"^[a-z0-9_]{1,120}$")
@@ -33,7 +34,7 @@ def _str(v: object, n: int) -> str | None:
     return str(v)[:n]
 
 
-def row(r: object) -> dict:
+def row(r: object) -> dict[str, Any]:
     if not isinstance(r, dict):
         raise EntityDataError("row must be an object")
     uid, eid = r.get("uid"), r.get("entity_id")
@@ -49,7 +50,7 @@ def row(r: object) -> dict:
             raise EntityDataError("attrs too large")
     except (TypeError, ValueError) as err:
         raise EntityDataError("attrs") from err
-    out = {
+    out: dict[str, Any] = {
         "uid": uid,
         "entity_id": eid,
         "domain": eid.split(".", 1)[0],
@@ -67,7 +68,7 @@ def row(r: object) -> dict:
     return out
 
 
-def accept(msg: dict) -> tuple[list[dict], list[str]]:
+def accept(msg: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
     """(rows, uids to remove) from one ``bifrost_bridge/entities`` message. Raises EntityDataError."""
     rows = msg.get("entities") or []
     remove = msg.get("remove") or []

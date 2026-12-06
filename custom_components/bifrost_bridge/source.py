@@ -8,6 +8,7 @@ If HA changes these names, read() raises ApiChanged and the bridge reports it in
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from .diff import Reading, Scanner
 
@@ -19,7 +20,7 @@ class ApiChangedError(Exception):
     """Home Assistant's Bluetooth scanner objects no longer look as expected."""
 
 
-def _device_id(scanner) -> str | None:  # noqa: ANN001
+def _device_id(scanner: Any) -> str | None:  # noqa: ANN001
     """The HA device ID of a receiver, if this HA version keeps it on the scanner object."""
     for obj in (scanner, getattr(scanner, "details", None)):
         for attr in ("device_id", "source_device_id"):
@@ -29,7 +30,7 @@ def _device_id(scanner) -> str | None:  # noqa: ANN001
     return None
 
 
-def _timestamps(scanner) -> dict:  # noqa: ANN001
+def _timestamps(scanner: Any) -> dict[str, Any]:  # noqa: ANN001
     for attr in ("discovered_device_timestamps", "_discovered_device_timestamps"):
         ts = getattr(scanner, attr, None)
         if isinstance(ts, dict):
@@ -37,11 +38,11 @@ def _timestamps(scanner) -> dict:  # noqa: ANN001
     return {}
 
 
-def _hex(v) -> str:  # noqa: ANN001
+def _hex(v: Any) -> str:  # noqa: ANN001
     return bytes(v).hex() if isinstance(v, bytes | bytearray | memoryview) else ""
 
 
-def reading(adv, mono: float) -> Reading | None:  # noqa: ANN001
+def reading(adv: Any, mono: float) -> Reading | None:  # noqa: ANN001
     try:
         rssi = int(adv.rssi)
     except (TypeError, ValueError, AttributeError):
@@ -54,7 +55,7 @@ def reading(adv, mono: float) -> Reading | None:  # noqa: ANN001
     return Reading(rssi=rssi, mono=float(mono), name=name, mfr=mfr, svc=svc, uuids=uuids, tx=int(tx) if isinstance(tx, int) else None)
 
 
-def read(scanners, mono_now: float) -> list[Scanner]:  # noqa: ANN001
+def read(scanners: Any, mono_now: float) -> list[Scanner]:  # noqa: ANN001
     """Turn HA scanner objects into plain Scanner rows. A device without its own time gets mono_now."""
     out = []
     try:
