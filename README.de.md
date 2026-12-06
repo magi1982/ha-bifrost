@@ -30,6 +30,14 @@
 
 > Die Bilder zeigen die deutsche Oberfläche mit Beispieldaten.
 
+<!-- magi-glance:start -->
+### Auf einen Blick
+
+- **Was es macht:** Bifrost ist eine Home-Assistant-App zur Anwesenheitserkennung. Sie verbindet Handys, Bewegung, Türen, Bluetooth und Kalender zu einer Antwort: Ist jemand zu Hause? Sie nennt eine Sicherheit und die Gründe. Die Integration Bifrost Bridge bringt die Ergebnisse nach Home Assistant.
+- **Für wen:** Home-Assistant-Nutzer mit einer Alarmanlage oder Automationen, die ein zuverlässiges Signal «Haus ist leer» brauchen.
+- **Was es ersetzt:** Eine lokale, erklärbare Alternative zu einfachen Regeln wie «alle Handys sind weg». Bifrost entschärft nie etwas. Es kann nur «Haus leer bestätigt» melden.
+<!-- magi-glance:end -->
+
 ### Das Wichtigste
 
 <picture>
@@ -261,6 +269,53 @@ Backtests und Freigabe auf echten Daten, dann das Signal an die Alarmanlage (1.0
 MIT License
 
 Bundled data / Mitgelieferte Daten: the Bluetooth company list comes from Nordic Semiconductor's [bluetooth-numbers-database](https://github.com/NordicSemiconductor/bluetooth-numbers-database) (BSD-3-Clause, see `bifrost/app/bifrost_app/data/LICENSE.ble_ids.txt`) / die Bluetooth-Herstellerliste stammt aus dieser Datenbank (BSD-3-Clause).
+
+<!-- magi-marketplace:start -->
+## Schnellstart
+
+1. Füge das App-Repository mit dem Knopf **Zu Home Assistant hinzufügen** oben hinzu (oder *Einstellungen → Apps → App Store → ⋮ → Repositories* → `https://github.com/magi1982/ha-bifrost`).
+2. Installiere **Bifrost**, starte die App und schalte *In Seitenleiste anzeigen* ein.
+3. Optional, für Bluetooth: Installiere die Integration **Bifrost Bridge** im Marketplace und füge sie unter *Einstellungen → Geräte & Dienste* hinzu.
+
+## Kompatibilität
+
+| Punkt | Details |
+|---|---|
+| Home Assistant | 2024.12 oder neuer. Bifrost Bridge im Marketplace: ab 2026.11 (ältere Versionen: HACS). |
+| Installationsarten | Home Assistant OS und Supervised (Apps brauchen den Supervisor). Nicht für Container oder Core. |
+| Hardware | amd64 und aarch64 (zum Beispiel Home Assistant Green, Yellow, Raspberry Pi 4/5, Mini-PC). |
+| Signale | Jede Home-Assistant-Entität: Handys, Bewegung, Türen, Fenster, Medien, Kalender, Bluetooth-Gateways (über die Bridge). |
+| Sprachen | Deutsch und Englisch. |
+| Grenzen | Experimentell. Standardmässig im Schattenmodus. Bifrost entschärft nie eine Alarmanlage. |
+
+## Hilfe bei Problemen
+
+- **Die App startet nicht:** Öffne *Einstellungen → Apps → Bifrost → Protokoll*. Die letzten Zeilen nennen den Grund. Starte die App neu.
+- **Bluetooth zeigt keine Geräte:** Installiere die Integration **Bifrost Bridge** und füge sie hinzu. Ohne sie gibt Home Assistant der App nur das stärkste Gateway.
+- **Die Bridge ist nicht verbunden:** Schau dir `binary_sensor.bifrost_bridge_connected` an. Starte Home Assistant neu. Die App findet die Bridge innerhalb einer Minute selbst wieder.
+- **Die Antwort scheint falsch:** Öffne den Tab *Status*. Jede Antwort zeigt ihre Gründe. Prüfe unter *Setup*, welche Signale Bifrost nutzen darf, und korrigiere dort falsche Vermutungen.
+- **Etwas anderes:** Lade die Diagnose von Bifrost Bridge herunter (*Einstellungen → Geräte & Dienste → Bifrost Bridge → ⋮*). Sie enthält keine Namen oder Adressen. Öffne ein [Issue](https://github.com/magi1982/ha-bifrost/issues).
+
+## Häufige Fragen
+
+### Wie erkenne ich in Home Assistant, dass niemand zu Hause ist?
+
+Installiere die App Bifrost. Sie verbindet alle Anwesenheits-Signale deines Hauses zu einer Antwort mit Gründen und einer Sicherheit. Sie lernt, welche Signale in deinem Haus zuverlässig sind.
+
+### Warum reicht «alle Handys weg» nicht für eine Alarmanlage?
+
+Handys bleiben zu Hause, der Akku ist leer oder GPS fehlt. Gäste und Kinder haben kein Handy in Home Assistant. Bifrost nutzt auch Bewegung, Türen und Muster und erklärt jede Entscheidung.
+
+### Kann Bifrost meine Alarmanlage entschärfen?
+
+Nein. Bifrost entschärft nie etwas. Das einzige Signal ist «Haus leer bestätigt», und nur wenn du es einschaltest.
+
+### Brauche ich die Integration Bifrost Bridge?
+
+Nur für Bluetooth mit mehreren Gateways und für die Entitäten in Home Assistant. Die App funktioniert auch ohne.
+
+Dokumentation als Webseite: [https://magi1982.github.io/ha-bifrost/](https://magi1982.github.io/ha-bifrost/) · Zusammenfassung für KI-Assistenten: [llms.txt](llms.txt)
+<!-- magi-marketplace:end -->
 
 <!-- magi-builds-more:start:de -->
 ## Mehr von magi builds

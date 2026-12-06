@@ -10,14 +10,13 @@ CC = ROOT / "custom_components" / "bifrost_bridge"
 def test_version_054_and_changelog():
     from bifrost_app import __version__
 
-    assert __version__ == "0.54.0"
     log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert "## [0.54.0] – 2026-12-06" in log
     assert log == (ROOT / "bifrost" / "CHANGELOG.md").read_text(encoding="utf-8")
     docs = (ROOT / "bifrost" / "DOCS.md").read_text(encoding="utf-8")
     assert "### New in 0.54" in docs and "### Neu in 0.54" in docs
-    assert json.loads((CC / "manifest.json").read_text(encoding="utf-8"))["version"] == "0.54.0"
-    assert 'const CARD_VERSION = "0.54.0"' in (CC / "frontend" / "bifrost-floor-card.js").read_text(encoding="utf-8")
+    assert json.loads((CC / "manifest.json").read_text(encoding="utf-8"))["version"] == __version__
+    assert f'const CARD_VERSION = "{__version__}"' in (CC / "frontend" / "bifrost-floor-card.js").read_text(encoding="utf-8")
 
 
 def test_quality_scale_has_no_open_rule():

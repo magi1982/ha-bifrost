@@ -2529,3 +2529,10 @@ Problem: an iBeacon car left at 08:16 (last distance 15 m, then silence for 3 h)
   - the gateway count;
   - no Bluetooth without the bridge.
 - GUI check light/dark/390 px including the card.
+
+### Version 0.55 · Marketplace and app builder (06.12., maintainer: Marketplace job, approved for this job) – built in 0.55.0
+- **Scope:** Bifrost Bridge ready for the Home Assistant Marketplace (categories, HACS check without `ignore`, release); app built as multi-arch images with the official builder actions; Docker health check; README "At a glance", quick start, compatibility, troubleshooting, FAQ (EN + DE); `llms.txt`; docs site on GitHub Pages; issue templates; `CONTRIBUTING.md`.
+- **Decision:** `ha-bifrost` stays the app repository (no new `ha-apps` repo, so nobody must move data).
+- **Next step (0.55.1):** after the first images are on ghcr.io and the package is public, `config.yaml` gets `image: ghcr.io/magi1982/bifrost`.
+- **Limits:** old versions 0.1–0.53 have no Git tags; their commits cannot be matched reliably. From 0.54 on, every version gets a tag and a release.
+- **Tests:** `tests/test_v055_release.py`.

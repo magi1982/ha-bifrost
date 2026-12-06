@@ -2,6 +2,19 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.55.0] – 2026-12-06
+
+### App: official builder and health check
+- **Multi-arch images:** a new GitHub workflow (`builder.yaml`) builds the app for amd64 and aarch64 with the official Home Assistant builder actions and publishes `ghcr.io/magi1982/bifrost`. The app still builds on your device in this release; the next release switches to the finished image.
+- **New base image** `ghcr.io/home-assistant/base-python` (multi-arch); `build.yaml` is gone.
+- **Health check:** the Docker `HEALTHCHECK` tests that the web server accepts connections. The Supervisor watchdog restarts an unhealthy app.
+
+### Marketplace and findability
+- **Bifrost Bridge:** `categories` in `manifest.json` (presence and location, alarm systems). The HACS check runs without `ignore`.
+- **README (English and German):** "At a glance" (what it does, who it is for, what it replaces), quick start, compatibility, troubleshooting and FAQ.
+- **`llms.txt`** – a short summary for AI assistants, and a documentation website on GitHub Pages (English and German).
+- Issue templates for bugs and ideas, `CONTRIBUTING.md`.
+
 ## [0.54.0] – 2026-12-06
 
 ### Bifrost Bridge: quality scale Platinum (self-assessed)
