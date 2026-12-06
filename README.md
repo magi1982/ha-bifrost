@@ -34,12 +34,12 @@
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-02-haus-dashboard-karte.png" width="100%" alt="House &amp; dashboard card"><br><b>House &amp; dashboard card</b><br><sub>Rooms glow with what happens – people in their room, devices with their real light.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-03-ereignisse-rueckfragen.png" width="100%" alt="Events &amp; questions for you"><br><b>Events &amp; questions for you</b><br><sub>Bifrost asks instead of guessing – Yes, No, Maybe or Don’t know.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-02-dashboard-karte.png" width="100%" alt="Dashboard card"><br><b>Dashboard card</b><br><sub>The house in 3D with the people and what happens now.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-03-rueckfragen.png" width="100%" alt="Questions for you"><br><b>Questions for you</b><br><sub>Bifrost asks instead of guessing – Yes, No, Maybe or Don’t know.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-04-bilanz-freigabe.png" width="100%" alt="Balance &amp; release"><br><b>Balance &amp; release</b><br><sub>Only when the release is green may Bifrost report “house empty confirmed”. It never disarms.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-05-gewohnheiten.png" width="100%" alt="Routines"><br><b>Routines</b><br><sub>Bifrost learns by itself which paths, doors and routines are normal in your home.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-04-freigabe.png" width="100%" alt="Release"><br><b>Release</b><br><sub>Only when every check is green may Bifrost report “house empty confirmed”. It never disarms.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-05-gewohnheiten.png" width="100%" alt="Routines"><br><b>Routines</b><br><sub>Bifrost learns by itself which paths and doors are normal in your home.</sub></td>
   </tr>
 </table>
 
@@ -286,12 +286,12 @@ Backtests on real data and the release gate on real data, then the signal to the
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-02-haus-dashboard-karte.png" width="100%" alt="Haus &amp; Dashboard-Karte"><br><b>Haus &amp; Dashboard-Karte</b><br><sub>Räume leuchten nach dem, was passiert – Personen im Raum, Geräte mit ihrem echten Licht.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-03-ereignisse-rueckfragen.png" width="100%" alt="Ereignisse &amp; Rückfragen"><br><b>Ereignisse &amp; Rückfragen</b><br><sub>Bifrost fragt, statt zu raten – Ja, Nein, Vielleicht oder Weiss nicht.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-02-dashboard-karte.png" width="100%" alt="Dashboard-Karte"><br><b>Dashboard-Karte</b><br><sub>Das Haus in 3D mit den Personen und dem, was gerade passiert.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-03-rueckfragen.png" width="100%" alt="Rückfragen"><br><b>Rückfragen</b><br><sub>Bifrost fragt, statt zu raten – Ja, Nein, Vielleicht oder Weiss nicht.</sub></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-04-bilanz-freigabe.png" width="100%" alt="Bilanz &amp; Freigabe"><br><b>Bilanz &amp; Freigabe</b><br><sub>Erst wenn die Freigabe grün ist, darf Bifrost «Haus leer bestätigt» melden. Bifrost entschärft nie.</sub></td>
-    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-05-gewohnheiten.png" width="100%" alt="Gewohnheiten"><br><b>Gewohnheiten</b><br><sub>Bifrost lernt von selbst, welche Wege, Türen und Abläufe bei euch normal sind.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-04-freigabe.png" width="100%" alt="Freigabe"><br><b>Freigabe</b><br><sub>Erst wenn alles grün ist, darf Bifrost «Haus leer bestätigt» melden. Bifrost entschärft nie.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-05-gewohnheiten.png" width="100%" alt="Gewohnheiten"><br><b>Gewohnheiten</b><br><sub>Bifrost lernt von selbst, welche Wege und Türen bei euch normal sind.</sub></td>
   </tr>
 </table>
 
