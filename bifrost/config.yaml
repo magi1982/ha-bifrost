@@ -1,8 +1,10 @@
 name: Bifrost
-version: "0.55.0"
+version: "0.55.1"
 slug: bifrost
 description: Local, learning presence detection – knows when your home is empty.
 url: https://github.com/magi1982/ha-bifrost
+# 0.55.1: Home Assistant downloads the finished image (built by .github/workflows/builder.yaml)
+image: ghcr.io/magi1982/bifrost
 arch:
   - aarch64
   - amd64

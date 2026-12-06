@@ -16,15 +16,17 @@ def test_versions_match():
     cfg = {"version": re.search(r'^version: "([^"]+)"', (APP / "config.yaml").read_text(encoding="utf-8"), re.MULTILINE)[1]}
     py = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     man = json.loads((CC / "manifest.json").read_text(encoding="utf-8"))
-    assert cfg["version"] == __version__ == py["project"]["version"] == man["version"] == "0.55.0"
+    assert cfg["version"] == __version__ == py["project"]["version"] == man["version"] == "0.55.1"
     log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert "## [0.55.0] – 2026-12-06" in log and log == (APP / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "## [0.55.1] – 2026-12-06" in log and "## [0.55.0] – 2026-12-06" in log and log == (APP / "CHANGELOG.md").read_text(encoding="utf-8")
     docs = (APP / "DOCS.md").read_text(encoding="utf-8")
     assert "### New in 0.55" in docs and "### Neu in 0.55" in docs
 
 
 def test_builder_and_healthcheck():
     assert not (APP / "build.yaml").exists()
+    config = (APP / "config.yaml").read_text(encoding="utf-8")
+    assert "\nimage: ghcr.io/magi1982/bifrost\n" in config  # 0.55.1: pre-built image
     docker = (APP / "Dockerfile").read_text(encoding="utf-8")
     assert "ARG BUILD_FROM=ghcr.io/home-assistant/base-python:" in docker
     assert "HEALTHCHECK" in docker and "8099" in docker

@@ -2,6 +2,11 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.55.1] – 2026-12-06
+
+### App: finished image
+- **Faster updates:** Home Assistant now downloads the finished app image from `ghcr.io/magi1982/bifrost` (amd64, aarch64) instead of building it on your device. Your data and settings stay.
+
 ## [0.55.0] – 2026-12-06
 
 ### App: official builder and health check
