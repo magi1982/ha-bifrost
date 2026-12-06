@@ -1,15 +1,48 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/banner.png" width="100%" alt="Bifrost – is anybody home? Local, explainable presence">
+</p>
+
 # Bifrost
+
+<p align="center">
+  <a href="https://github.com/magi1982/ha-bifrost/releases"><img src="https://img.shields.io/badge/version-0.54.0-1E63E9" alt="Version"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-app-18A0D8" alt="Home Assistant app"></a>
+  <a href="https://github.com/magi1982/ha-bifrost/actions/workflows/ci.yaml"><img src="https://github.com/magi1982/ha-bifrost/actions/workflows/ci.yaml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/magi1982/ha-bifrost/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2DA44E" alt="License: MIT"></a>
+  <a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00" alt="Buy me a coffee"></a>
+</p>
 
 **Local, explainable presence detection for Home Assistant.**
 *Is anybody home?* Bifrost combines all the signals your home already has – phones, motion, doors, windows, modes, media, calendars – into one clear answer with a confidence and the reasons behind it.
 
-> ⚠️ **Experimental (v0.10).** Bifrost runs in *shadow mode*: it observes, learns and explains. The only signal it can ever give your alarm is “house empty confirmed” – and only after you switch it on and the balance has been green for 30 days. Bifrost never disarms anything.
+> ⚠️ **Experimental (0.54.0).** Bifrost runs in *shadow mode*: it observes, learns and explains. The only signal it can ever give your alarm is “house empty confirmed” – and only after you switch it on and the balance has been green for 30 days. Bifrost never disarms anything.
 
-[🇬🇧 English](#english) · [🇩🇪 Deutsch](#deutsch)
+<p align="center">🇬🇧 <a href="#english">English</a> · 🇩🇪 <a href="#deutsch">Deutsch</a></p>
 
 ---
 
 ## English
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-01-status-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-01-status.png" width="100%" alt="Status">
+</picture>
+
+> The screenshots show the German interface with sample data. With Home Assistant set to English, everything appears in English.
+
+### Highlights
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-02-haus-dashboard-karte.png" width="100%" alt="House &amp; dashboard card"><br><b>House &amp; dashboard card</b><br><sub>Rooms glow with what happens – people in their room, devices with their real light.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-03-ereignisse-rueckfragen.png" width="100%" alt="Events &amp; questions for you"><br><b>Events &amp; questions for you</b><br><sub>Bifrost asks instead of guessing – Yes, No, Maybe or Don’t know.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-04-bilanz-freigabe.png" width="100%" alt="Balance &amp; release"><br><b>Balance &amp; release</b><br><sub>Only when the release is green may Bifrost report “house empty confirmed”. It never disarms.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-05-gewohnheiten.png" width="100%" alt="Routines"><br><b>Routines</b><br><sub>Bifrost learns by itself which paths, doors and routines are normal in your home.</sub></td>
+  </tr>
+</table>
+
 
 ### What Bifrost does
 1. **Scans** your Home Assistant: every entity, device and area – including disabled and unavailable ones. Since 0.49 it reads only used and suggested sensors live; new sensors get one snapshot, disabled ones are never read.
@@ -150,10 +183,24 @@ New entities: `binary_sensor.bifrost_suspicious_entry`, `binary_sensor.bifrost_e
 | **Setup** | Language, “What Bifrost sees in your home”, value per signal (valuable / brings nothing / slow) with filters, guide, optimisations, Bluetooth help, filters, scanner and configurator for all entities incl. “Belongs to” and reported users |
 
 ### Installation
-1. In Home Assistant open **Settings → Apps → App store → ⋮ → Repositories**.
-2. Add `https://github.com/magi1982/ha-bifrost`.
-3. Install **Bifrost**, start it and open it from the sidebar.
-4. Go to **Setup** and look at the suggestions. Switch on what Bifrost may use, correct wrong guesses. That's it.
+
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <ol>
+        <li>In Home Assistant open <b>Settings → Apps → App store → ⋮ → Repositories</b>.</li>
+        <li>Add <code>https://github.com/magi1982/ha-bifrost</code>.</li>
+        <li>Install <b>Bifrost</b>, start it and open it from the sidebar.</li>
+        <li>Go to <b>Setup</b> and look at the suggestions. Switch on what Bifrost may use, correct wrong guesses. That's it.</li>
+      </ol>
+    </td>
+    <td width="42%" valign="top">
+      <b>☕ Buy me a coffee</b>
+      <p>Enjoy Bifrost? A coffee keeps magi builds going – thank you!</p>
+      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
+    </td>
+  </tr>
+</table>
 
 #### Bifrost Bridge
 Bluetooth needs the **Bifrost Bridge** integration from the same repository. Home Assistant gives an app only the values of the strongest gateway; the bridge gives Bifrost the values of all gateways.
@@ -181,6 +228,11 @@ The bridge reads Bluetooth only, carries Bifrost's own entities and sends nothin
 - *Something else:* download the diagnostics (**Settings → Devices & services → Bifrost Bridge → ⋮**). They contain no Bluetooth addresses and no names.
 
 **Removal:** **Settings → Devices & services → Bifrost Bridge → ⋮ → Delete**, then remove it in HACS and restart Home Assistant. Bluetooth in Bifrost is off without the bridge.
+
+### Removal
+1. Open **Settings → Apps → Bifrost** and select **Uninstall**. The learned data lives inside the app. Make a backup first if you want to keep it.
+2. Optional: remove `https://github.com/magi1982/ha-bifrost` in **App store → ⋮ → Repositories**.
+3. If you use the Bifrost Bridge, remove it too (see *Removal* in [Bifrost Bridge](#bifrost-bridge)).
 
 ### Options
 | Option | Default | Description |
@@ -218,6 +270,30 @@ Backtests on real data and the release gate on real data, then the signal to the
 <!-- magi-builds-more:end:en -->
 
 ## Deutsch
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/banner.de.png" width="100%" alt="Bifrost – ist jemand daheim? Lokal und erklärbar">
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-01-status-dark.png">
+  <img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-01-status.png" width="100%" alt="Status">
+</picture>
+
+> Die Bilder zeigen die deutsche Oberfläche mit Beispieldaten.
+
+### Das Wichtigste
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-02-haus-dashboard-karte.png" width="100%" alt="Haus &amp; Dashboard-Karte"><br><b>Haus &amp; Dashboard-Karte</b><br><sub>Räume leuchten nach dem, was passiert – Personen im Raum, Geräte mit ihrem echten Licht.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-03-ereignisse-rueckfragen.png" width="100%" alt="Ereignisse &amp; Rückfragen"><br><b>Ereignisse &amp; Rückfragen</b><br><sub>Bifrost fragt, statt zu raten – Ja, Nein, Vielleicht oder Weiss nicht.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-04-bilanz-freigabe.png" width="100%" alt="Bilanz &amp; Freigabe"><br><b>Bilanz &amp; Freigabe</b><br><sub>Erst wenn die Freigabe grün ist, darf Bifrost «Haus leer bestätigt» melden. Bifrost entschärft nie.</sub></td>
+    <td width="50%" valign="top"><img src="https://raw.githubusercontent.com/magi1982/ha-bifrost/main/docs/images/screenshot-05-gewohnheiten.png" width="100%" alt="Gewohnheiten"><br><b>Gewohnheiten</b><br><sub>Bifrost lernt von selbst, welche Wege, Türen und Abläufe bei euch normal sind.</sub></td>
+  </tr>
+</table>
 
 ### Was Bifrost macht
 1. **Scannt** dein Home Assistant: alle Entitäten, Geräte und Bereiche – auch deaktivierte und nicht verfügbare. Ab 0.49 liest es nur genutzte und vorgeschlagene Sensoren live; neue Sensoren bekommen einen Schnappschuss, deaktivierte liest es nie.
@@ -345,10 +421,24 @@ Neue Entitäten: `binary_sensor.bifrost_suspicious_entry`, `binary_sensor.bifros
 | **Setup** | Sprache, „Was Bifrost bei dir sieht“, Wert pro Signal (wertvoll / bringt nichts / träge) mit Filtern, Anleitung, Optimierungen, Bluetooth-Hilfe, Filter, Scanner und Konfigurator für alle Entitäten inkl. „Gehört zu“ und gemeldeter Benutzer |
 
 ### Installation
-1. In Home Assistant **Einstellungen → Apps → App Store → ⋮ → Repositories** öffnen.
-2. `https://github.com/magi1982/ha-bifrost` hinzufügen.
-3. **Bifrost** installieren, starten und über die Seitenleiste öffnen.
-4. Im Tab **Setup** die Vorschläge prüfen, freigeben oder korrigieren. Fertig.
+
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <ol>
+        <li>In Home Assistant <b>Einstellungen → Apps → App Store → ⋮ → Repositories</b> öffnen.</li>
+        <li><code>https://github.com/magi1982/ha-bifrost</code> hinzufügen.</li>
+        <li><b>Bifrost</b> installieren, starten und über die Seitenleiste öffnen.</li>
+        <li>Im Tab <b>Setup</b> die Vorschläge prüfen, freigeben oder korrigieren. Fertig.</li>
+      </ol>
+    </td>
+    <td width="42%" valign="top">
+      <b>☕ Kaffee spendieren</b>
+      <p>Gefällt dir Bifrost? Ein Kaffee hält magi builds am Laufen – danke!</p>
+      <p><a href="https://buymeacoffee.com/magibuilds"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?style=for-the-badge" alt="Buy me a coffee"></a></p>
+    </td>
+  </tr>
+</table>
 
 #### Bifrost Bridge
 Bluetooth braucht die Integration **Bifrost Bridge** aus demselben Repository. Home Assistant gibt einer App nur die Werte des stärksten Gateways; die Bridge gibt Bifrost die Werte aller Gateways.
@@ -376,6 +466,11 @@ Die Bridge liest Bluetooth nur, trägt die Entitäten von Bifrost und sendet nic
 - *Etwas anderes:* Lade die Diagnose herunter (**Einstellungen → Geräte & Dienste → Bifrost Bridge → ⋮**). Sie enthält keine Bluetooth-Adressen und keine Namen.
 
 **Entfernen:** **Einstellungen → Geräte & Dienste → Bifrost Bridge → ⋮ → Löschen**, dann in HACS entfernen und Home Assistant neu starten. Ohne Bridge ist Bluetooth in Bifrost aus.
+
+### Entfernen
+1. **Einstellungen → Apps → Bifrost** öffnen und **Deinstallieren** wählen. Das Gelernte liegt in der App. Mach vorher ein Backup, wenn du es behalten willst.
+2. Optional: `https://github.com/magi1982/ha-bifrost` unter **App Store → ⋮ → Repositories** entfernen.
+3. Nutzt du die Bifrost Bridge, entferne sie auch (siehe *Entfernen* bei [Bifrost Bridge](#bifrost-bridge-1)).
 
 ### Optionen
 | Option | Standard | Beschreibung |
