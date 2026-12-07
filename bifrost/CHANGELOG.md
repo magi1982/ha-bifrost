@@ -2,6 +2,15 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Docs: app and bridge
+- **README (English and German):** a block at the top says that Bifrost is an app and the Bifrost Bridge an optional extra. The bridge needs the app. Without the bridge, Bluetooth in Bifrost is off.
+- **New section "App and bridge":** a table and a diagram show what each part does. Install the app first, then the bridge.
+- **FAQ:** "Can I use only the Bifrost Bridge?" – no, it needs the app.
+- **Bridge setup text:** says that the bridge needs the Bifrost app.
+- The version history ("New in …") moved out of the README. It is in this changelog. Links in the README are absolute, so HACS shows them correctly.
+
 ## [0.55.2] – 2026-12-06
 
 ### Bridge: release zip for HACS

@@ -12,8 +12,6 @@ import re
 import sys
 from pathlib import Path
 
-import markdown
-
 SITE = {
     "repo": "ha-bifrost",
     "name": "Bifrost",
@@ -42,7 +40,12 @@ nav.top{display:flex;gap:12px;justify-content:flex-end;font-size:.9em}footer{mar
 """
 
 
+SITE_PAGES = ("README.md", "README.de.md", "llms.txt")
+
+
 def _link(target: str, lang: str) -> str:
+    if target.startswith(BLOB) and target[len(BLOB) :].partition("#")[0] in SITE_PAGES:
+        target = target[len(BLOB) :]  # absolute links (for HACS) to the site pages stay on the site
     if re.match(r"^(https?:|mailto:|#|data:)", target):
         return target
     path, _, frag = target.partition("#")
@@ -62,6 +65,8 @@ def _link(target: str, lang: str) -> str:
 def render(src: Path, lang: str) -> str:
     text = src.read_text(encoding="utf-8")
     text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    import markdown  # noqa: PLC0415 – only the Pages workflow has it; _link stays importable for tests
+
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
     body = re.sub(r'(href|src|srcset)="([^"]+)"', lambda m: f'{m[1]}="{_link(m[2], lang)}"', body)
     meta = SITE[lang]
