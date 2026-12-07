@@ -85,6 +85,51 @@ def test_supervisor_helpers_never_raise(hass: HomeAssistant) -> None:
     config_flow.supervisor_apps(hass)  # without hassio data: None or a list, never an error
 
 
+def test_has_supervisor_helper_and_fallback(hass: HomeAssistant, monkeypatch: Any) -> None:
+    from custom_components.bifrost_bridge import config_flow
+
+    with patch(f"{FLOW}.importlib.import_module", return_value=SimpleNamespace(is_hassio=lambda h: True)):
+        assert config_flow.has_supervisor(hass) is True
+    monkeypatch.setenv("SUPERVISOR", "172.30.32.2")  # example address of the Supervisor
+    with patch(f"{FLOW}.importlib.import_module", side_effect=ImportError("old Home Assistant")):
+        assert config_flow.has_supervisor(hass) is True
+    with patch(f"{FLOW}.importlib.import_module", return_value=SimpleNamespace()):
+        assert config_flow.has_supervisor(hass) is True
+    monkeypatch.delenv("SUPERVISOR")
+    with patch(f"{FLOW}.importlib.import_module", return_value=SimpleNamespace()):
+        assert config_flow.has_supervisor(hass) is False
+
+
+def test_supervisor_apps_sources(hass: HomeAssistant) -> None:
+    from custom_components.bifrost_bridge import config_flow
+
+    info = SimpleNamespace(get_supervisor_info=lambda h: {"addons": RUNNING_APP})
+    with patch(f"{FLOW}.importlib.import_module", return_value=info):
+        assert config_flow.supervisor_apps(hass) == RUNNING_APP
+    addons = SimpleNamespace(get_supervisor_info=lambda h: None, get_addons_info=lambda h: {"a1b2c3d4_bifrost": {"state": "started"}})
+    with patch(f"{FLOW}.importlib.import_module", return_value=addons):
+        assert config_flow.supervisor_apps(hass) == {"a1b2c3d4_bifrost": {"state": "started"}}
+    with patch(f"{FLOW}.importlib.import_module", return_value=SimpleNamespace()):
+        assert config_flow.supervisor_apps(hass) is None
+    with patch(f"{FLOW}.importlib.import_module", side_effect=RuntimeError("no hassio")):
+        assert config_flow.supervisor_apps(hass) is None
+
+
+async def test_app_steps_shown_again_and_second_entry_stops(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    from custom_components.bifrost_bridge.config_flow import BifrostBridgeConfigFlow
+
+    flow = BifrostBridgeConfigFlow()
+    flow.hass = hass
+    flow.context = {"source": config_entries.SOURCE_USER}
+    result = await flow.async_step_app_missing()
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "app_missing"
+    flow._slug = "a1b2c3d4_bifrost"
+    result = await flow.async_step_app_stopped()
+    assert result["type"] is FlowResultType.FORM and result["description_placeholders"]["link"].endswith("?addon=a1b2c3d4_bifrost")
+    result = await flow.async_step_app_missing({})  # an entry exists already (fixture "entry")
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "single_instance_allowed"
+
+
 async def _single_instance(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
