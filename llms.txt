@@ -1,6 +1,6 @@
 # Bifrost
 
-> Bifrost is a Home Assistant app for presence detection. It combines phones, motion, doors, Bluetooth and calendars into one answer: is anybody home? It gives a confidence and the reasons. The Bifrost Bridge integration brings its results into Home Assistant.
+> Bifrost is a Home Assistant app for presence detection. It combines phones, motion, doors, Bluetooth and calendars into one answer: is anybody home? It gives a confidence and the reasons. The optional Bifrost Bridge integration brings its results into Home Assistant. The bridge needs the app.
 
 Bifrost is a Home Assistant app (add-on) by magi1982 (magi builds). License: MIT. Languages: English and German.
 Who it is for: Home Assistant users with an alarm system or automations that need a reliable "house is empty" signal.
@@ -11,7 +11,7 @@ What it replaces: A local, explainable alternative to simple "all phones are awa
 - Learns which signals are reliable in your home (hindsight labels, calibration)
 - House map with rooms, people, Bluetooth devices and live events
 - Signals "house empty confirmed" to an alarm system; never disarms
-- Bifrost Bridge integration: entities in Home Assistant and Bluetooth from all gateways
+- Bifrost Bridge integration (optional, needs the app): entities in Home Assistant, Bluetooth from all gateways and the dashboard card
 - Local only, stdlib Python, German and English
 
 ## Installation
@@ -31,7 +31,7 @@ What it replaces: A local, explainable alternative to simple "all phones are awa
 - How do I detect if nobody is home in Home Assistant? → Install the Bifrost app. It combines all presence signals of your home into one answer with reasons and a confidence. It learns which signals are reliable in your home.
 - Why is "all phones away" not enough for an alarm? → Phones stay at home, run out of battery or lose GPS. Guests and children have no phone in Home Assistant. Bifrost also uses motion, doors and patterns and explains each decision.
 - Can Bifrost disarm my alarm? → No. Bifrost never disarms anything. The only signal it can give is "house empty confirmed", and only after you turn it on.
-- Do I need the Bifrost Bridge integration? → Only for Bluetooth with several gateways and for the entities in Home Assistant. The app works without it.
+- Do I need the Bifrost Bridge integration? → No, it is optional. It gives Bluetooth locating, real entities and the dashboard card. Without it, Bluetooth in Bifrost is off. The app works without it. The bridge alone does nothing: it needs the app.
 
 ## Links
 - [README (English)](https://github.com/magi1982/ha-bifrost#readme)
