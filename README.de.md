@@ -15,7 +15,7 @@
 *Ist jemand daheim?* Bifrost verbindet alle Signale, die dein Haus schon hat – Handys, Bewegung, Türen, Fenster, Modi, Medien, Kalender – zu einer klaren Antwort, mit einer Sicherheit und den Gründen dafür.
 
 > **App und Bridge.** Bifrost ist eine Home-Assistant-**App**. Die App ist der Hauptteil. Dieses Repository enthält auch die Integration **Bifrost Bridge**, eine optionale Ergänzung. HACS installiert nur die Bridge.
-> - **Die Bridge braucht die App Bifrost.** Ohne App hat die Bridge keine Daten: keine Bifrost-Entitäten, und die Dashboard-Karte bleibt leer.
+> - **Die Bridge braucht die App Bifrost und Home Assistant OS oder Supervised.** Nur dort laufen Apps. Ohne App hat die Bridge keine Daten: keine Bifrost-Entitäten, und die Dashboard-Karte bleibt leer.
 > - **Die App funktioniert ohne Bridge.** Dann ist die Bluetooth-Ortung aus. Ihre Entitäten sind einfache Zustände ohne eindeutige ID. Es gibt keine Dashboard-Karte.
 >
 > Installiere zuerst die App. Füge danach die Bridge hinzu. Details: [App und Bridge](#app-und-bridge).
@@ -153,7 +153,12 @@ Alle Änderungen pro Version stehen im [Changelog](https://github.com/magi1982/h
   </ol>
 
 #### Bifrost Bridge
-**Braucht die App Bifrost.** Schritt 2 – optional, empfohlen. Die Bridge allein macht nichts.
+**Braucht die App Bifrost und Home Assistant OS oder Supervised.** Schritt 2 – optional, empfohlen. Die Bridge allein macht nichts.
+
+Die Bridge prüft das bei der Einrichtung:
+- Ohne Supervisor (Container, Core) bricht die Einrichtung mit einer Meldung ab.
+- Ohne App oder mit gestoppter App zeigt die Einrichtung einen Link zur App. Du kannst weitermachen und die App später installieren.
+- Die Dashboard-Karte zeigt „Braucht die App Bifrost“, bis die App verbunden ist.
 
 Bluetooth-Ortung, echte Entitäten und die Dashboard-Karte brauchen die Integration **Bifrost Bridge** aus demselben Repository. Home Assistant gibt einer App nur die Werte des stärksten Gateways; die Bridge gibt Bifrost die Werte aller Gateways.
 1. Öffne **HACS** und suche **Bifrost Bridge**. Findet HACS sie nicht, öffne **HACS → ⋮ → Benutzerdefinierte Repositories**, füge `https://github.com/magi1982/ha-bifrost` hinzu, Typ **Integration**.
@@ -258,7 +263,7 @@ Nein, sie ist optional. Die Bridge gibt Bluetooth-Ortung mit allen Gateways, ech
 
 ### Kann ich nur die Bifrost Bridge nutzen?
 
-Nein. Die Bridge braucht die App Bifrost. Ohne App hat sie keine Entitäten, und die Dashboard-Karte bleibt leer. Installiere zuerst die App.
+Nein. Die Bridge braucht die App Bifrost und Home Assistant OS oder Supervised. Ohne App hat sie keine Entitäten, und die Dashboard-Karte bleibt leer. Installiere zuerst die App.
 
 Dokumentation als Webseite: [https://magi1982.github.io/ha-bifrost/](https://magi1982.github.io/ha-bifrost/) · Zusammenfassung für KI-Assistenten: [llms.txt](https://github.com/magi1982/ha-bifrost/blob/main/llms.txt)
 <!-- magi-marketplace:end -->

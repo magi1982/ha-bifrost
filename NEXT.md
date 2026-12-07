@@ -761,6 +761,16 @@ Proposal: the role follows from category + learning; Simple Setup shows only cat
 - **Open:** the GitHub description stays as it is (maintainer decides). The bridge text reaches users with the next bridge release.
 - **Tests:** `tests/test_readme_app_bridge.py`.
 
+### Bridge · shows that it needs the app and the Supervisor (08.12., maintainer: chosen in the question tool) – built, not released
+- **Why:** a person who installs only the bridge must see at once that it needs the Bifrost app and Home Assistant OS or Supervised.
+- **Setup without Supervisor (Container, Core):** the setup stops with "Bifrost needs Home Assistant OS or Supervised". Apps run only there.
+- **Setup with Supervisor, app missing or stopped:** an own step "Bifrost app is missing" / "Bifrost app is stopped" with a link. The owner can continue and install the app later.
+- **App state:** read from the Supervisor info of Home Assistant (`hassio`). Slug `bifrost` or `<repo>_bifrost`. If Home Assistant gives no info, the normal step is shown (no false hint).
+- **Dashboard card:** without a map and without a connected app it shows "Needs the Bifrost app" with an install link, not "Waiting". The bridge sends `app` (connected yes/no) to the card.
+- **Not chosen:** repair message, extra diagnostics.
+- **Limits:** "app connected" means the app holds its Bluetooth subscription or has sent a map.
+- **Tests:** `tests/test_bridge_needs_app.py` (pure logic, texts), `tests_bridge/test_bridge_ha.py` (flow and card in Home Assistant).
+
 ## 6 · Details
 
 ### 6.1 Data and pre-processing

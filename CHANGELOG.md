@@ -4,6 +4,12 @@ All notable changes to Bifrost are documented here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Bridge: shows that it needs the app
+- **Setup without the Supervisor** (Container, Core): the setup stops. The message says that Bifrost needs Home Assistant OS or Supervised.
+- **Setup without the Bifrost app, or with a stopped app:** an own step says so and links to the app. You can continue and install the app later.
+- **Dashboard card:** without a connected app it shows "Needs the Bifrost app" with an install link, not "Waiting".
+- The bridge tells the card when the app comes or goes.
+
 ### Docs: app and bridge
 - **README (English and German):** a block at the top says that Bifrost is an app and the Bifrost Bridge an optional extra. The bridge needs the app. Without the bridge, Bluetooth in Bifrost is off.
 - **New section "App and bridge":** a table and a diagram show what each part does. Install the app first, then the bridge.
