@@ -103,7 +103,7 @@ const ROUTES = {
 const slug = s => s.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
 const allLights = /lights=on/.test(location.search);
-let house = /house=gross/.test(location.search) ? "gross" : "beispiel", lang = "de", dark = false, smoke = false, staleLive = false, bridge = "ok", prot = "disarmed", style = (location.search.match(/style=(standard|clay|diorama|signal|glass|modell|stockwerke|rueckblick)/) || [0, "standard"])[1]; /* 0.48: old names still load (standard) */
+let house = /house=gross/.test(location.search) ? "gross" : "beispiel", lang = "de", dark = false, smoke = false, staleLive = false, bridge = (location.search.match(/bridge=(wait|noapp|missing)/) || [0, "ok"])[1], prot = "disarmed", style = (location.search.match(/style=(standard|clay|diorama|signal|glass|modell|stockwerke|rueckblick)/) || [0, "standard"])[1]; /* 0.48: old names still load (standard) */
 let MAP, areas, entities, devices, states, tick = 0;
 const iso = t => new Date(t).toISOString();
 function setState(eid, state, attrs, keepTime) {
@@ -208,7 +208,7 @@ const connection = {
  subscribeMessage(cb, msg) {
   if (bridge === "missing") return Promise.reject({ code: "unknown_command", message: "Unknown command." });
   subs.add(cb);
-  setTimeout(() => cb(bridge === "wait" ? { map: null, live: null } : { map: MAP, live: liveNow() }), 300);
+  setTimeout(() => cb(bridge === "wait" ? { map: null, live: null, app: true } : bridge === "noapp" ? { map: null, live: null, app: false } : { map: MAP, live: liveNow(), app: true }), 300); /* 0.55.3: noapp = no Bifrost app connected */
   return Promise.resolve(() => subs.delete(cb));
  },
  addEventListener() {}, removeEventListener() {}
@@ -279,7 +279,7 @@ document.getElementById("lang").onclick = function () { lang = lang === "de" ? "
 document.getElementById("dark").onclick = function () { dark = !dark; document.documentElement.dataset.dark = dark ? "1" : ""; this.textContent = "Dunkel: " + (dark ? "an" : "aus"); pushHass(); };
 document.getElementById("smoke").onclick = function () { smoke = !smoke; const e = Object.keys(states).find(x => x.endsWith("_smoke")); if (e) setState(e, smoke ? "on" : "off"); this.textContent = "Rauchmelder: " + (smoke ? "Alarm" : "aus"); pushHass(); };
 document.getElementById("stale").onclick = function () { staleLive = !staleLive; this.textContent = "Live-Daten: " + (staleLive ? "veraltet" : "frisch"); const live = liveNow(); subs.forEach(cb => cb({ live })); };
-document.getElementById("bridge").onclick = function () { bridge = bridge === "ok" ? "wait" : bridge === "wait" ? "missing" : "ok"; this.textContent = "Bridge: " + ({ ok: "ok", wait: "wartet", missing: "fehlt" })[bridge]; subs.clear(); mountCards(); };
+document.getElementById("bridge").onclick = function () { bridge = bridge === "ok" ? "wait" : bridge === "wait" ? "noapp" : bridge === "noapp" ? "missing" : "ok"; this.textContent = "Bridge: " + ({ ok: "ok", wait: "wartet", noapp: "ohne App", missing: "fehlt" })[bridge]; subs.clear(); mountCards(); };
 document.getElementById("lightsOnly").onclick = function () { lightsOnly = !lightsOnly; this.textContent = "lights: " + (lightsOnly ? "on_only" : "all"); this.setAttribute("aria-pressed", String(lightsOnly)); cards.forEach((c, i) => c.setConfig(cfgFor(i))); };
 document.querySelectorAll("#prot [data-p]").forEach(b => b.onclick = () => { prot = b.dataset.p; press("#prot [data-p]", b); setState("alarm_control_panel.demo", prot); pushHass(); });
 

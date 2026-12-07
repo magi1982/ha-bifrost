@@ -14,6 +14,7 @@ const STALE_MS = 2 * 60 * 1000;      /* live dots older than this are faded */
 /* ================= texts (every UI string lives here) ================= */
 const TX = {
  de: {
+  noApp: "Braucht die App Bifrost", noAppSub: "Diese Karte zeigt die Hauskarte der App Bifrost. Die App läuft nur mit Home Assistant OS oder Supervised. Installiere und starte die App. Öffne danach das Haus in der App.", noAppLink: "App Bifrost installieren",
   waiting: "Warte auf Bifrost …", waitingSub: "Die Bifrost-App hat die Hauskarte noch nicht gesendet. Öffne das Haus in der App, dann erscheint die Karte hier.",
   missing: "Bifrost Bridge 0.27 fehlt", missingSub: "Diese Karte braucht die Integration Bifrost Bridge ab Version 0.27. Bitte aktualisieren und Home Assistant neu starten.",
   failed: "Keine Verbindung zu Bifrost", failedSub: "Neuer Versuch in Kürze …", noFloors: "Die Hauskarte hat noch keine Stockwerke.",
@@ -85,6 +86,7 @@ const TX = {
   p_home: "Wohnlich", p_safe: "Sicherheit", p_all: "Alles", p_tech: "Technik"
  },
  en: {
+  noApp: "Needs the Bifrost app", noAppSub: "This card shows the house map of the Bifrost app. The app runs only on Home Assistant OS or Supervised. Install and start the app. Then open the house in the app.", noAppLink: "Install the Bifrost app",
   waiting: "Waiting for Bifrost …", waitingSub: "The Bifrost app has not sent the house map yet. Open the house in the app and the map appears here.",
   missing: "Bifrost Bridge 0.27 is missing", missingSub: "This card needs the Bifrost Bridge integration 0.27 or newer. Please update it and restart Home Assistant.",
   failed: "No connection to Bifrost", failedSub: "Trying again shortly …", noFloors: "The house map has no floors yet.",
@@ -165,6 +167,7 @@ const str = (v, n) => typeof v === "string" ? v.slice(0, n || 80) : (typeof v ==
 const EID_RE = /^[a-z0-9_]+\.[a-z0-9_]+$/;
 const validEid = v => typeof v === "string" && v.length <= 255 && EID_RE.test(v) ? v : null;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const APP_URL = "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmagi1982%2Fha-bifrost"; /* fixed link, never from data */
 const lc = s => String(s || "").trim().toLowerCase();
 const hash = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const HEX_RE = /^#[0-9a-f]{6}$/i;
@@ -2405,6 +2408,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--c-cyan);outline
 .msg{margin:6px 14px 16px;padding:22px 18px;border-radius:16px;background:var(--c-chip);border:1px solid var(--c-line);display:flex;flex-direction:column;gap:6px}
 .msg[hidden]{display:none}
 .msg b{font:600 16px/1.3 var(--display)}.msg span{color:var(--c-sec);font-size:13.5px}
+.msg a{align-self:flex-start;margin-top:4px;color:var(--c-cyan);font-weight:600;font-size:13.5px;text-decoration:none}.msg a[hidden]{display:none}
 .mapbox{position:relative;margin:4px 10px 12px;border-radius:16px;overflow:hidden;background:var(--c-ground);height:320px}
 .mapbox[hidden]{display:none}
 .mapbox svg.map{display:block;width:100%;height:100%;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none}
@@ -2687,11 +2691,12 @@ class BifrostFloorCard extends HTMLElement {
  }
  _onMsg(msg) {
   if (!msg || typeof msg !== "object") return;
-  const before = this._status; let mapChanged = false;
+  const before = this._status, beforeApp = this._app; let mapChanged = false;
   if (own(msg, "map")) { const m = cleanMap(msg.map); if (m || !this._map) { this._setMap(m); mapChanged = true; } }
+  if (own(msg, "app")) this._app = msg.app === true; /* the bridge: is the Bifrost app connected? */
   if (own(msg, "live")) { this._setLive(cleanLive(msg.live)); this._dirty = true; this._wake(); if (this._reduced) this._step(10); }
   this._status = this._map ? "ok" : "wait";
-  if (mapChanged || before !== this._status) this._render();
+  if (mapChanged || before !== this._status || beforeApp !== this._app) this._render();
   else if (this._reduced || !this._raf) this._frame(true);
  }
  _setMap(m) {
@@ -2861,7 +2866,7 @@ class BifrostFloorCard extends HTMLElement {
   <div class="vseg" id="vseg" role="group" aria-label="${esc(tx("viewAria"))}"><button type="button" data-v="3d" aria-pressed="false">${esc(tx("v3d"))}</button><button type="button" data-v="2d" aria-pressed="false">${esc(tx("v2d"))}</button></div>
   <button type="button" class="ibtn" id="fs" aria-label="${esc(tx("fullscreen"))}" title="${esc(tx("fullscreen"))}">${ICO.fs}</button>
   <button type="button" class="ibtn" id="gear" aria-label="${esc(tx("settings"))}" title="${esc(tx("settings"))}" aria-expanded="false" aria-controls="sheet">${ICO.gear}</button></div>
- <div class="msg" id="msg" hidden><b id="msgT"></b><span id="msgS"></span></div>
+ <div class="msg" id="msg" hidden><b id="msgT"></b><span id="msgS"></span><a id="msgL" hidden target="_blank" rel="noopener noreferrer"></a></div>
  <div class="mapbox" id="mapbox" tabindex="0" aria-keyshortcuts="ArrowUp ArrowDown"><svg class="map" id="map" role="img" xmlns="http://www.w3.org/2000/svg"><g id="gS"></g><g id="gD"></g></svg><div class="over" id="over"></div><div class="zbar" id="zbar"><button type="button" id="zout" aria-label="${esc(tx("zoomOut"))}" title="${esc(tx("zoomOut"))}">−</button><button type="button" class="zfit" id="zfit" aria-label="${esc(tx("zoomFit", { v: 100 }))}" title="${esc(tx("zoomFit", { v: 100 }))}">100 %</button><button type="button" id="zin" aria-label="${esc(tx("zoomIn"))}" title="${esc(tx("zoomIn"))}">+</button></div><div class="rail" id="railUp" role="group" aria-label="${esc(tx("floorsAria"))}" hidden></div><div class="rail" id="railDn" role="group" aria-label="${esc(tx("floorsAria"))}" hidden></div><div class="fbadge" id="fbadge" aria-hidden="true" hidden></div><div class="pop" id="pop" role="dialog" hidden></div></div>
  <div class="sheet" id="sheet" hidden role="dialog" aria-label="${esc(tx("settings"))}">
   <div class="shead"><h4>${esc(tx("settings"))}</h4><button type="button" class="ibtn" id="sclose" aria-label="${esc(tx("close"))}">${ICO.x}</button></div>
@@ -2972,8 +2977,10 @@ class BifrostFloorCard extends HTMLElement {
   const msg = this.$("#msg"), mb = this.$("#mapbox"), k = this._k;
   if (!this._ok()) {
    this._with(() => {
-    const [t, s] = this._status === "missing" ? ["missing", "missingSub"] : this._status === "failed" ? ["failed", "failedSub"] : (this._map && !this._map.floors.length) ? ["noFloors", "waitingSub"] : ["waiting", "waitingSub"];
+    const noApp = this._status === "wait" && !this._map && this._app === false;
+    const [t, s] = this._status === "missing" ? ["missing", "missingSub"] : this._status === "failed" ? ["failed", "failedSub"] : noApp ? ["noApp", "noAppSub"] : (this._map && !this._map.floors.length) ? ["noFloors", "waitingSub"] : ["waiting", "waitingSub"];
     this.$("#msgT").textContent = tx(t); this.$("#msgS").textContent = tx(s);
+    const ln = this.$("#msgL"); ln.hidden = !noApp; if (noApp) { ln.href = APP_URL; ln.textContent = tx("noAppLink"); }
     this.$("#ftitle").textContent = this._yaml.title || "Bifrost";
     const c = tok(k.style, this._mode()), card = this.$("#card");
     ["card", "text", "sec", "chip", "line", "glass", "glassline", "pop", "ground", "cyan", "red", "orange", "violet"].forEach(n => card.style.setProperty("--c-" + n, c[n]));

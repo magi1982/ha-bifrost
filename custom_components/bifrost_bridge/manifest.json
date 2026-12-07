@@ -1,6 +1,9 @@
 {
   "domain": "bifrost_bridge",
   "name": "Bifrost Bridge",
+  "after_dependencies": [
+    "hassio"
+  ],
   "categories": [
     "presence_location",
     "security_safety.alarm_systems"
