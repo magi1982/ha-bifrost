@@ -147,6 +147,25 @@ def _app_link(hass: HomeAssistant, delta: int = 0) -> None:
         }
     )
     publish_entities(hass, [row], [])
+    _card_app(hass)
+
+
+def app_connected(hass: HomeAssistant) -> bool:
+    """The card's hint: the app holds its Bluetooth subscription or has sent a map."""
+    data = shared(hass)
+    return bool(data["app_subs"] > 0 or data["card"]["map"] is not None)
+
+
+@callback
+def _card_app(hass: HomeAssistant) -> None:
+    """Tell open cards when the app comes or goes, so "Needs the Bifrost app" shows or goes away."""
+    data = shared(hass)
+    now = app_connected(hass)
+    if data.get("card_app") == now:
+        return
+    data["card_app"] = now
+    for send in list(data["card"]["subs"]):
+        send({"app": now})
 
 
 def _not_loaded(connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -245,6 +264,7 @@ def ws_card_publish(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     st.update(data)
     for send in list(st["subs"]):
         send(data)
+    _card_app(hass)
     connection.send_result(msg["id"])
 
 
@@ -265,4 +285,4 @@ def ws_card_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConne
     st["subs"].add(send)
     connection.subscriptions[msg["id"]] = unsub
     connection.send_result(msg["id"])
-    send({"map": st["map"], "live": st["live"]})
+    send({"map": st["map"], "live": st["live"], "app": app_connected(hass)})

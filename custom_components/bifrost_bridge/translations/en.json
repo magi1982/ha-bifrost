@@ -3,11 +3,20 @@
     "step": {
       "user": {
         "title": "Bifrost Bridge",
-        "description": "The bridge gives the Bifrost app the Bluetooth values of all gateways. It is read only and sends nothing out of Home Assistant. It needs the Bifrost app. Install the app first."
+        "description": "The bridge gives the Bifrost app the Bluetooth values of all gateways. It is read only and sends nothing out of Home Assistant. It needs the Bifrost app and Home Assistant OS or Supervised. Install the app first."
+      },
+      "app_missing": {
+        "title": "Bifrost app is missing",
+        "description": "The bridge needs the Bifrost app. Install the app first: {link}\n\nYou can set up the bridge now and install the app later. Without the app, the bridge has no data."
+      },
+      "app_stopped": {
+        "title": "Bifrost app is stopped",
+        "description": "The Bifrost app is installed but not running. Start the app: {link}\n\nYou can set up the bridge now. It works when the app runs."
       }
     },
     "abort": {
-      "single_instance_allowed": "The Bifrost Bridge is already set up."
+      "single_instance_allowed": "The Bifrost Bridge is already set up.",
+      "no_supervisor": "Bifrost needs Home Assistant OS or Supervised. Only there can apps run, and the bridge alone does nothing. More: {docs}"
     }
   },
   "options": {

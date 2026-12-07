@@ -16,8 +16,8 @@ def _site():
 
 def test_readmes_say_bridge_needs_app_at_the_top():
     for name, needs, works in (
-        ("README.md", "The bridge needs the Bifrost app.", "The app works without the bridge."),
-        ("README.de.md", "Die Bridge braucht die App Bifrost.", "Die App funktioniert ohne Bridge."),
+        ("README.md", "The bridge needs the Bifrost app and Home Assistant OS or Supervised.", "The app works without the bridge."),
+        ("README.de.md", "Die Bridge braucht die App Bifrost und Home Assistant OS oder Supervised.", "Die App funktioniert ohne Bridge."),
     ):
         text = (ROOT / name).read_text()
         top = text[: text.index("Experiment")]
@@ -25,7 +25,7 @@ def test_readmes_say_bridge_needs_app_at_the_top():
 
 
 def test_bridge_section_keeps_its_anchor_and_starts_with_the_need():
-    for name, first in (("README.md", "**Requires the Bifrost app.**"), ("README.de.md", "**Braucht die App Bifrost.**")):
+    for name, first in (("README.md", "**Requires the Bifrost app and Home Assistant OS or Supervised.**"), ("README.de.md", "**Braucht die App Bifrost und Home Assistant OS oder Supervised.**")):
         text = (ROOT / name).read_text()
         assert text.count("\n#### Bifrost Bridge\n") == 1, name  # manifest documentation links to #bifrost-bridge
         assert text.split("\n#### Bifrost Bridge\n", 1)[1].startswith(first), name
@@ -42,7 +42,7 @@ def test_readmes_have_no_relative_file_links_and_no_version_history():
 
 
 def test_bridge_setup_text_says_it_needs_the_app():
-    for lang, words in (("en", "It needs the Bifrost app."), ("de", "Sie braucht die App Bifrost.")):
+    for lang, words in (("en", "It needs the Bifrost app and Home Assistant OS or Supervised."), ("de", "Sie braucht die App Bifrost und Home Assistant OS oder Supervised.")):
         import json
 
         data = json.loads((ROOT / "custom_components" / "bifrost_bridge" / "translations" / f"{lang}.json").read_text())
