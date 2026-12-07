@@ -169,6 +169,11 @@ def test_card_js_is_served_and_the_bridge_has_the_card_commands():
     src = js.read_text(encoding="utf-8")
     assert 'CARD_TAG = "bifrost-floor-card"' in src and "customElements.define(CARD_TAG, BifrostFloorCard)" in src and "bifrost_bridge/card_subscribe" in src
     no_ns = src.replace('xmlns="http://www.w3.org/2000/svg"', "")
+    # the only web address: the fixed install link for the Bifrost app (a link the owner opens, never a request)
+    app_url = 'const APP_URL = "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fmagi1982%2Fha-bifrost";'
+    assert no_ns.count(app_url) == 1 and no_ns.count("APP_URL") == 2  # defined once, used once as href
+    no_ns = no_ns.replace(app_url, "")
+    assert "fetch(" not in src and "XMLHttpRequest" not in src
     assert "fonts.googleapis" not in src and "http://" not in no_ns and "https://" not in no_ns and "eval(" not in src and "new Function" not in src
     manifest = json.loads((CC / "manifest.json").read_text(encoding="utf-8"))
     assert "frontend" in manifest["dependencies"] and "http" in manifest["dependencies"]

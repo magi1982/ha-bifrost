@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
@@ -36,7 +36,101 @@ async def _call(client: Any, type_: str, **data: Any) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------- config and options flow
+FLOW = "custom_components.bifrost_bridge.config_flow"
+RUNNING_APP = [{"slug": "a1b2c3d4_bifrost", "state": "started"}]  # example slug
+
+
 async def test_user_flow_single_instance(hass: HomeAssistant, http: None, gateways: list[Any]) -> None:
+    with patch(f"{FLOW}.has_supervisor", return_value=True), patch(f"{FLOW}.supervisor_apps", return_value=RUNNING_APP):
+        await _single_instance(hass)
+
+
+async def test_flow_stops_without_supervisor(hass: HomeAssistant) -> None:
+    with patch(f"{FLOW}.has_supervisor", return_value=False):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "no_supervisor"
+    assert result["description_placeholders"]["docs"].endswith("#app-and-bridge")
+
+
+async def test_flow_app_missing_links_and_continues(hass: HomeAssistant, http: None, gateways: list[Any]) -> None:
+    with patch(f"{FLOW}.has_supervisor", return_value=True), patch(f"{FLOW}.supervisor_apps", return_value=[{"slug": "core_ssh", "state": "started"}]):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        assert result["type"] is FlowResultType.FORM and result["step_id"] == "app_missing"
+        assert "supervisor_add_addon_repository" in result["description_placeholders"]["link"]
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+
+async def test_flow_app_stopped_links_to_the_app(hass: HomeAssistant, http: None, gateways: list[Any]) -> None:
+    with patch(f"{FLOW}.has_supervisor", return_value=True), patch(f"{FLOW}.supervisor_apps", return_value=[{"slug": "a1b2c3d4_bifrost", "state": "stopped"}]):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        assert result["type"] is FlowResultType.FORM and result["step_id"] == "app_stopped"
+        assert result["description_placeholders"]["link"].endswith("?addon=a1b2c3d4_bifrost")
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+
+async def test_flow_without_an_app_list_shows_no_false_hint(hass: HomeAssistant) -> None:
+    with patch(f"{FLOW}.has_supervisor", return_value=True), patch(f"{FLOW}.supervisor_apps", return_value=None):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
+
+
+def test_supervisor_helpers_never_raise(hass: HomeAssistant) -> None:
+    from custom_components.bifrost_bridge import config_flow
+
+    assert isinstance(config_flow.has_supervisor(hass), bool)
+    config_flow.supervisor_apps(hass)  # without hassio data: None or a list, never an error
+
+
+def test_has_supervisor_helper_and_fallback(hass: HomeAssistant, monkeypatch: Any) -> None:
+    from custom_components.bifrost_bridge import config_flow
+
+    with patch(f"{FLOW}.importlib.import_module", return_value=SimpleNamespace(is_hassio=lambda h: True)):
+        assert config_flow.has_supervisor(hass) is True
+    monkeypatch.setenv("SUPERVISOR", "172.30.32.2")  # example address of the Supervisor
+    with patch(f"{FLOW}.importlib.import_module", side_effect=ImportError("old Home Assistant")):
+        assert config_flow.has_supervisor(hass) is True
+    with patch(f"{FLOW}.importlib.import_module", return_value=SimpleNamespace()):
+        assert config_flow.has_supervisor(hass) is True
+    monkeypatch.delenv("SUPERVISOR")
+    with patch(f"{FLOW}.importlib.import_module", return_value=SimpleNamespace()):
+        assert config_flow.has_supervisor(hass) is False
+
+
+def test_supervisor_apps_sources(hass: HomeAssistant) -> None:
+    from custom_components.bifrost_bridge import config_flow
+
+    info = SimpleNamespace(get_supervisor_info=lambda h: {"addons": RUNNING_APP})
+    with patch(f"{FLOW}.importlib.import_module", return_value=info):
+        assert config_flow.supervisor_apps(hass) == RUNNING_APP
+    addons = SimpleNamespace(get_supervisor_info=lambda h: None, get_addons_info=lambda h: {"a1b2c3d4_bifrost": {"state": "started"}})
+    with patch(f"{FLOW}.importlib.import_module", return_value=addons):
+        assert config_flow.supervisor_apps(hass) == {"a1b2c3d4_bifrost": {"state": "started"}}
+    with patch(f"{FLOW}.importlib.import_module", return_value=SimpleNamespace()):
+        assert config_flow.supervisor_apps(hass) is None
+    with patch(f"{FLOW}.importlib.import_module", side_effect=RuntimeError("no hassio")):
+        assert config_flow.supervisor_apps(hass) is None
+
+
+async def test_app_steps_shown_again_and_second_entry_stops(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    from custom_components.bifrost_bridge.config_flow import BifrostBridgeConfigFlow
+
+    flow = BifrostBridgeConfigFlow()
+    flow.hass = hass
+    flow.context = {"source": config_entries.SOURCE_USER}
+    result = await flow.async_step_app_missing()
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "app_missing"
+    flow._slug = "a1b2c3d4_bifrost"
+    result = await flow.async_step_app_stopped()
+    assert result["type"] is FlowResultType.FORM and result["description_placeholders"]["link"].endswith("?addon=a1b2c3d4_bifrost")
+    result = await flow.async_step_app_missing({})  # an entry exists already (fixture "entry")
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "single_instance_allowed"
+
+
+async def _single_instance(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
@@ -249,12 +343,16 @@ async def test_card(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client
     assert msg["success"]
     card_sub = msg["id"]
     first = await viewer.receive_json()
-    assert first["event"] == {"map": None, "live": None}
+    assert first["event"] == {"map": None, "live": None, "app": False}  # no app yet: the card shows "Needs the Bifrost app"
     live = {"ts": "12:00", "people": [{"name": "Lea", "place": "room", "floor": "EG", "x": 1, "y": 2}], "ble": [], "visitors": []}
     msg = await _call(admin, "card_publish", live=live)
     assert msg["success"]
     pushed = await viewer.receive_json()
     assert pushed["event"]["live"]["people"][0]["name"] == "Lea"
+    app = await _ws(hass, hass_ws_client)
+    msg = await _call(app, "subscribe")  # the app connects (Bluetooth); its stream stays on its own connection
+    assert msg["success"]
+    assert (await viewer.receive_json())["event"] == {"app": True}
     msg = await _call(admin, "card_publish", live={"people": "nope"})
     assert not msg["success"] and msg["error"]["code"] == "invalid_format"
     await viewer.send_json_auto_id({"type": "unsubscribe_events", "subscription": card_sub})
