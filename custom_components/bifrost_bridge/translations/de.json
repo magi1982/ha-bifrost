@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Bifrost Bridge",
-        "description": "Die Bridge gibt der Bifrost-App die Bluetooth-Werte aller Gateways. Sie liest nur und sendet nichts aus Home Assistant hinaus."
+        "description": "Die Bridge gibt der Bifrost-App die Bluetooth-Werte aller Gateways. Sie liest nur und sendet nichts aus Home Assistant hinaus. Sie braucht die App Bifrost. Installiere zuerst die App."
       }
     },
     "abort": {

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Bifrost Bridge",
-        "description": "The bridge gives the Bifrost app the Bluetooth values of all gateways. It is read only and sends nothing out of Home Assistant."
+        "description": "The bridge gives the Bifrost app the Bluetooth values of all gateways. It is read only and sends nothing out of Home Assistant. It needs the Bifrost app. Install the app first."
       }
     },
     "abort": {
