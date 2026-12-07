@@ -753,6 +753,14 @@ Proposal: the role follows from category + learning; Simple Setup shows only cat
 - **When building:** extend the release workflow (build + attach zip, version in zip = tag); HACS check and hassfest green; a test that checks `hacs.json` and the file name; README EN/DE unchanged for users.
 - **Setting needed?** No – delivery only.
 
+### README · App = main part, bridge = optional extra (07.12., maintainer: "mach es") – built, not pushed
+- **Why:** the HACS review (hacs/default#15816) reads the README. It must say at once what HACS installs and that the bridge needs the app.
+- **Scope:** a block at the top (EN/DE); a section "App and bridge" with a table and a diagram; install step 1 app, step 2 bridge; FAQ "Can I use only the Bifrost Bridge?"; the bridge setup text says it needs the app.
+- **Facts from the code:** without the bridge, Bluetooth in Bifrost is off (`svc_ble.py`) and the entities go to `/api/states` without a unique ID (`outlet.py`). Without the app, the bridge has no data.
+- **Clean-up:** "New in 0.26 – 0.54" left the README (the changelog has them); the card YAML moved to "Dashboard card". Links to files are absolute (HACS). `tools/site.py` maps them back to the site pages.
+- **Open:** the GitHub description stays as it is (maintainer decides). The bridge text reaches users with the next bridge release.
+- **Tests:** `tests/test_readme_app_bridge.py`.
+
 ## 6 · Details
 
 ### 6.1 Data and pre-processing
