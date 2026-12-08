@@ -2,7 +2,7 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.55.3] – 2026-12-08
 
 ### Bridge: shows that it needs the app
 - **Setup without the Supervisor** (Container, Core): the setup stops. The message says that Bifrost needs Home Assistant OS or Supervised.

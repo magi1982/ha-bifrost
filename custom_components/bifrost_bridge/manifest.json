@@ -24,5 +24,5 @@
   "issue_tracker": "https://github.com/magi1982/ha-bifrost/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.55.2"
+  "version": "0.55.3"
 }
