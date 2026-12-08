@@ -753,7 +753,7 @@ Proposal: the role follows from category + learning; Simple Setup shows only cat
 - **When building:** extend the release workflow (build + attach zip, version in zip = tag); HACS check and hassfest green; a test that checks `hacs.json` and the file name; README EN/DE unchanged for users.
 - **Setting needed?** No – delivery only.
 
-### README · App = main part, bridge = optional extra (07.12., maintainer: "mach es") – built, not pushed
+### README · App = main part, bridge = optional extra (07.12., maintainer: "mach es") – released in 0.55.3
 - **Why:** the HACS review (hacs/default#15816) reads the README. It must say at once what HACS installs and that the bridge needs the app.
 - **Scope:** a block at the top (EN/DE); a section "App and bridge" with a table and a diagram; install step 1 app, step 2 bridge; FAQ "Can I use only the Bifrost Bridge?"; the bridge setup text says it needs the app.
 - **Facts from the code:** without the bridge, Bluetooth in Bifrost is off (`svc_ble.py`) and the entities go to `/api/states` without a unique ID (`outlet.py`). Without the app, the bridge has no data.
@@ -761,7 +761,7 @@ Proposal: the role follows from category + learning; Simple Setup shows only cat
 - **Open:** the GitHub description stays as it is (maintainer decides). The bridge text reaches users with the next bridge release.
 - **Tests:** `tests/test_readme_app_bridge.py`.
 
-### Bridge · shows that it needs the app and the Supervisor (08.12., maintainer: chosen in the question tool) – built, not released
+### Bridge · shows that it needs the app and the Supervisor (08.12., maintainer: chosen in the question tool) – released in 0.55.3
 - **Why:** a person who installs only the bridge must see at once that it needs the Bifrost app and Home Assistant OS or Supervised.
 - **Setup without Supervisor (Container, Core):** the setup stops with "Bifrost needs Home Assistant OS or Supervised". Apps run only there.
 - **Setup with Supervisor, app missing or stopped:** an own step "Bifrost app is missing" / "Bifrost app is stopped" with a link. The owner can continue and install the app later.
