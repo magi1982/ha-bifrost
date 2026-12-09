@@ -2,6 +2,14 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.55.4] – 2026-12-09
+
+### Bluetooth: gateways that are gone leave Bifrost
+- **Gateway switched off:** when Home Assistant no longer lists a Bluetooth gateway (Bluetooth off on the Shelly, device removed), Bifrost removes it after 10 quiet minutes.
+- **No more false messages:** such a gateway no longer shows as "silent" and sends no "gateway silent" push, also not after an app restart.
+- **Bluetooth broken in Home Assistant:** when Home Assistant lists no gateway at all, Bifrost keeps them. You still see that they are silent.
+- A gateway that comes back shows again at once.
+
 ## [0.55.3] – 2026-12-08
 
 ### Bridge: shows that it needs the app

@@ -275,6 +275,9 @@ class Device:
         self.brand: str | None = None
 
 
+RETIRE_QUIET_S = 600  # 0.55.4: a gateway HA no longer lists goes after 10 quiet minutes
+
+
 class Tracker:
     """In-memory view of all advertising devices; fixed addresses are persisted by the caller."""
 
@@ -373,6 +376,7 @@ class Tracker:
             rows = [r for r in scanners if isinstance(r, dict) and r.get("source")]
             self.set_source_names({str(r["source"]): str(r.get("name") or r["source"])[:64] for r in rows})
             self.gateways = sorted(str(r["source"]).upper() for r in rows)
+            self.retire_sources(set(self.gateways), time.time() if now is None else now)
             self.gateway_devices = {str(r["source"]).upper(): str(r["device_id"]) for r in rows if isinstance(r.get("device_id"), str) and DEVICE_ID.fullmatch(r["device_id"])}
         now = time.time() if now is None else now
         adds = [a for a in msg.get("add") or [] if isinstance(a, dict)] if isinstance(msg.get("add"), list) else []
@@ -398,6 +402,20 @@ class Tracker:
         if isinstance(rem, list):
             st["removed"] += self.remove([r for r in rem if isinstance(r, dict)])
         return n
+
+    def retire_sources(self, current: set[str], now: float, quiet: float = RETIRE_QUIET_S) -> list[str]:
+        """0.55.4: forget gateways that Home Assistant no longer lists (Bluetooth switched off, device removed).
+
+        They would stay "silent" for ever and push again after each app start. Only a gateway that is also quiet
+        for 10 minutes goes: the list and the adverts can arrive in any order. An empty list changes nothing:
+        that is a Bluetooth problem in Home Assistant, and the silent gateways must stay visible."""
+        if not current:
+            return []
+        with self._lock:
+            gone = sorted(s for s, v in self.sources.items() if s not in current and now - (v.get("last") or 0) > quiet)
+            for s in gone:
+                del self.sources[s]
+        return gone
 
     def set_source_names(self, names: dict[str, str]) -> None:
         with self._lock:
