@@ -53,6 +53,9 @@ class GatewayHealth:
             return []  # no gateway heard at all: that is the stream or the bridge, not a gateway
         day = _day(now)
         out = []
+        for src in [s for s in self.gap if s not in sources]:  # 0.55.4: a retired gateway leaves no open gap behind
+            del self.gap[src]
+            self.pushed.discard(src)
         for src, v in sources.items():
             heard = now - (v.get("last") or 0) < HEARD_S
             d = self.days.setdefault(src, {}).setdefault(day, {"up": 0.0, "seen": 0.0, "gaps": 0, "long": 0.0})

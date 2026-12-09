@@ -169,6 +169,7 @@ class BleHub:
     def health_tick(self, now: float | None = None) -> list[str]:
         """0.50: one step of gateway health. Returns the names of gateways silent for more than 30 minutes (once per gap)."""
         now = time.time() if now is None else now
+        self.tracker.retire_sources(set(getattr(self.tracker, "gateways", []) or []), now)  # 0.55.4
         with self.tracker._lock:
             sources = {k: dict(v) for k, v in self.tracker.sources.items()}
             devices = list(self.tracker.devices.values())

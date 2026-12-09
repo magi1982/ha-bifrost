@@ -771,6 +771,13 @@ Proposal: the role follows from category + learning; Simple Setup shows only cat
 - **Limits:** "app connected" means the app holds its Bluetooth subscription or has sent a map.
 - **Tests:** `tests/test_bridge_needs_app.py` (pure logic, texts), `tests_bridge/test_bridge_ha.py` (flow and card in Home Assistant).
 
+### Bluetooth · gateways that are gone leave Bifrost (09.12., maintainer: chosen in the question tool) – built in 0.55.4
+- **Why:** the Shelly Pro 3EM in an underground shaft heard almost nothing (0–3 % per day, gaps up to 45 h). The maintainer switched its Bluetooth off. Bifrost kept the gateway for ever as "silent" and could push again after each app start.
+- **Scope:** the bridge's scanner list decides. A source that is not in the list and quiet for 10 minutes is removed (`Tracker.retire_sources`, on each list and each health step). Its open gap and push mark go too (`GatewayHealth.tick`).
+- **Limits:** an empty list changes nothing (Bluetooth problem in HA – silent gateways stay visible). The 7-day health data of a removed gateway ages out normally; it shows again when the gateway comes back.
+- **Not chosen now:** telling "gateway off" from "gateway runs but hears nothing" (needs scanner state from the bridge), a switch "do not watch this gateway".
+- **Tests:** `tests/test_v0554_gw_retire.py`.
+
 ## 6 · Details
 
 ### 6.1 Data and pre-processing
