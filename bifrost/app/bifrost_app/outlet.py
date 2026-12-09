@@ -49,6 +49,9 @@ KINDS = ("safety", "status", "people", "patterns", "zones", "visitors")
 STATUS_IDS = {"home_status", "confidence", "reason", "data_health", "expected_return", "anomaly", "open_questions", "unknown_people", "suspicious_entry", "window_entry"}
 
 
+RETRY_S = 10  # 0.56: seconds between two tries to send the entities again after a failed send
+
+
 def kind_of(entity_id: str) -> str:
     if entity_id in SAFETY:
         return "safety"
@@ -83,6 +86,7 @@ class Outlet:
         self.owned = bool(store.get_value("bridge_migrated"))
         self._dirty = False
         self._bridge_err: str | None = None
+        self._retry_at: datetime | None = None  # 0.56: a failed send is tried again on a fresh socket
         self.uids: dict[str, str] = {}  # entity_id → fixed key (pattern entities: from the pattern id)
         self.on_bridge_lost = None  # 0.27.4: the service wakes its bridge link
 
@@ -123,12 +127,27 @@ class Outlet:
             self._bridge_failed(err)
             return False
         self._dirty = False
+        self._retry_at = None
+        self._bridge_err = None
         return True
 
     def tick(self) -> None:
-        """From the decision loop: values the bridge could not take wait for the next good connection."""
-        if self._dirty and self._bridge_live():
+        """From the decision loop: values the bridge could not take wait for the next good connection.
+
+        0.56: a failed send no longer waits for a reconnect that may never come. The link to the bridge can stay
+        up (the Bluetooth stream) while only the entity socket broke, e.g. after a Home Assistant restart. Then the
+        values are sent again on a fresh socket, at most every RETRY_S seconds."""
+        if not self._dirty:
+            return
+        if self._bridge_live():
             self.resync()
+            return
+        if self.owned and self._retry_at is not None and datetime.now(UTC) >= self._retry_at:
+            self.bridge_ready = True  # the link thread sets it to False again if the bridge is really gone
+            if self._bridge_since is None:
+                self._bridge_since = datetime.now(UTC) - timedelta(seconds=10)
+            if self.resync():
+                LOG.info("Bifrost Bridge takes the entities again")
 
     def _bridge_failed(self, err: object) -> None:
         text = str(err)[:120]
@@ -137,6 +156,7 @@ class Outlet:
             self._bridge_err = text
         self.bridge_ready = False
         self._dirty = True
+        self._retry_at = datetime.now(UTC) + timedelta(seconds=RETRY_S)
         if self.on_bridge_lost:
             self.on_bridge_lost()
 
