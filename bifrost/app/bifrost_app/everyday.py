@@ -29,7 +29,11 @@ EPISODE_MAX = timedelta(minutes=30)
 MIN_DAYS = 5
 SAME = 0.8  # 0.26.2: a re-learned pattern keeps its id when it is ≥ 80 % the same (decision 0.9)
 MAX_STEPS = 12
-STEP_KINDS = ("on", "access", "home", "away", "event", "block")
+STEP_KINDS = ("on", "access", "home", "away", "block")
+# 1.0: a step is something a PERSON does. Power and climate jumps, network counters, phones that drop off the Wi-Fi
+# and the like follow a person (or a timer) with minutes of delay and flooded the sequences ("Wallbox → Wallbox →
+# Boiler"). They still count for phases, couplings and timers.
+STEP_CATS = ("motion", "openings", "manual", "media", "access", "blocks", "people")
 FOLLOW_S = 3
 TOP = 20
 DAYS = 28
@@ -311,13 +315,14 @@ def keep_ids(new: list[dict], old: list[dict]) -> list[dict]:
     return new
 
 
-def mine(events: list[dict], area_of: dict[str, str | None], now: datetime, previous: dict | None = None) -> dict:
-    """Everything above from the events of the last 28 days (any order)."""
-    ev = sorted((e for e in events if e.get("entity_id")), key=lambda e: e["ts"])
+def mine(events: list[dict], area_of: dict[str, str | None], now: datetime, previous: dict | None = None, noise: set | None = None) -> dict:
+    """Everything above from the events of the last 28 days (any order). ``noise``: (entity, ts) pulses to skip."""
+    noise = noise or set()
+    ev = sorted((e for e in events if e.get("entity_id") and (e["entity_id"], str(e["ts"])) not in noise), key=lambda e: e["ts"])
     if not ev:
         return {"updated": now.isoformat(), "patterns": [], "durations": {}, "days": 0}
     first, last = _t(ev[0]["ts"]), _t(ev[-1]["ts"])
-    steps = [e for e in ev if e.get("kind") in STEP_KINDS]
+    steps = [e for e in ev if e.get("kind") in STEP_KINDS and (e.get("category") in STEP_CATS or e.get("kind") == "block")]
     drop = followers(steps)
     seqs = sequences(episodes(steps, drop), area_of)
     mach = machines(ev)

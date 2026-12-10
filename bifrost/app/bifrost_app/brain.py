@@ -22,6 +22,7 @@ from datetime import UTC, datetime, timedelta
 from . import alarm, balance, baseline, blocks, calwords, corrections, echo, evidence, guard, hindsight, house, returns, scorecard, sensorcheck, special, timing, value
 from . import routines as rt
 from . import sides as _sides
+from . import transit as _transit
 from .classifier import is_sleep_text
 from .engine import ASLEEP, AWAY, HOME, LEAVING, PROBABLY_AWAY, UNKNOWN, Decision, parse_time
 from .floorplan import validate_floorplan
@@ -71,6 +72,7 @@ class Brain:
         self.echo_ids: set[str] = set()
         self.noise_mask: dict[str, list[str]] = store.get_obj("model", "noise_mask") or {}  # robot → sensors it triggers
         self.detector = blocks.Detector()
+        self.transits: dict = store.get_obj("model", "transits") or {}  # 1.0: passages, entrances, routines
         self.gs = guard.GuardState.from_dict(store.get_obj("guard", "state"))
         self.started_at = datetime.now(UTC)
         self._lock = threading.Lock()
@@ -186,7 +188,8 @@ class Brain:
         """Called for every clean edge from the live stream."""
         eid, kind = edge["entity_id"], edge["kind"]
         with self._lock:
-            self.detector.feed(edge)
+            acc = kind == "on" and _transit.is_access(eid, self.meta.get(eid) or {})  # 1.0: NFC / keypad = outside
+            self.detector.feed({**edge, "access": True} if acc else edge)
             key = evidence.signal_key(edge, self.meta)
             if key and key != eid:  # "on" edges already live in the detector
                 ts_ = _p(edge["ts"])
@@ -675,6 +678,12 @@ class Brain:
         with self._lock:
             self.detector.model = model
         self.store.put_obj("model", "house", model)
+        try:  # 1.0: transits – direction by sensor order, entrance groups, person, daily routines
+            dn = {d: (self.meta.get(d) or {}).get("name") or d for d in model.get("doors", [])}
+            self.transits = _transit.build(events, self.meta, model.get("sides", {}), set(model.get("motions", [])), set(model.get("doors", [])), self._tracker_owner(), dn, now=now)
+            self.store.put_obj("model", "transits", self.transits)
+        except Exception:  # noqa: BLE001 – a view and patterns; recognition goes on without it
+            LOG.exception("Transit learning failed")
         # people timelines and names
         owners = self._tracker_owner()
         person_events = [(_p(e["ts"]), owners[e["entity_id"]][1], e["kind"]) for e in events if e["entity_id"] in owners and e["kind"] in ("home", "away")]

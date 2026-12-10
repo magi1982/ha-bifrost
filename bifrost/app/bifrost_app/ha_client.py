@@ -460,6 +460,18 @@ class HAClient:
         One WebSocket stays open for it; a lock keeps the loop and the watchdog from writing at the same time."""
         lock = self.__dict__.setdefault("_ent_lock", threading.Lock())
         with lock:
+            reused = getattr(self, "_ent_ws", None) is not None
+            try:
+                return self._bridge_entities_once(payload)
+            except (HAError, OSError) as err:
+                # 0.56: an open socket from before a Home Assistant restart is dead ("closed by server"). One more
+                # try on a fresh socket – an answer from the bridge itself (error code) is not tried again.
+                if not reused or (isinstance(err, HAError) and str(err) not in _DEAD_SOCKET):
+                    raise
+                return self._bridge_entities_once(payload)
+
+    def _bridge_entities_once(self, payload: dict) -> dict:
+        if True:  # noqa: SIM108 – keeps the block of 0.27.1 readable in the diff
             ws = getattr(self, "_ent_ws", None)
             if ws is None:
                 ws = self._ent_ws = self._ws_open()
@@ -493,6 +505,9 @@ class HAClient:
         if u.path and u.path not in ("/", "/core"):
             path = u.path.rstrip("/") + "/api/websocket"
         return urllib.parse.urlunparse((u.scheme, u.netloc, path, "", "", ""))
+
+
+_DEAD_SOCKET = ("WebSocket closed by server", "no_answer")
 
 
 class _SimpleWebSocket:

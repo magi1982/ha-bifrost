@@ -8,6 +8,7 @@ import statistics
 from datetime import datetime, timedelta
 
 from . import alarm as _alarm
+from . import people as _people
 from .balance import signal as _signal
 from .engine import ARRIVING, AWAY, HOME, UNKNOWN, Decision, Signal, parse_time
 from .ha_client import HAError
@@ -179,6 +180,12 @@ class PublishMixin:
                         row["state"],
                         {**common, "friendly_name": f"Bifrost {row['name']}", "icon": "mdi:account", "reason": row["reason"], "strength": row.get("strength")},
                     )
+            ka = _people.kids_alone(self.brain.people.all(), ex.get("ledger") or {}, d.state)  # 1.0
+            self.out.set_state(
+                "binary_sensor.bifrost_kids_alone",
+                "on" if ka["on"] else "off",
+                {**common, "friendly_name": "Bifrost kids home without adults", "icon": "mdi:human-male-child", "kids": ka["kids"], "reason": ka["why"]},
+            )
             bal = self.brain.balance_view(now, d.data_health, self._departures(now))
             self.brain.gate_passed = bool(bal["gate"]["passed"])  # 0.26.2: "probably away" becomes "away" after the gate
             pr = ex.get("probabilities") or {}

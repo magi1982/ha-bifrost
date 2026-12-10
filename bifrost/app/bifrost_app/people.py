@@ -103,6 +103,8 @@ class Person:
     no_phone: bool = False
     # 0.37 (maintainer): a named visitor – push when they come (default off, once per visit)
     push_arrive: bool = False
+    # 1.0: an adult. Children home while every adult is away → binary_sensor.bifrost_kids_alone
+    adult: bool = True
     trackers: list[str] = field(default_factory=list)
     calendars: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
@@ -161,6 +163,7 @@ def validate(body: dict, existing: Person | None = None) -> Person:
         kind=kind,
         may_be_alone=bool(body.get("may_be_alone", True)),
         no_phone=bool(body["no_phone"]) if isinstance(body.get("no_phone"), bool) else bool(existing.no_phone if existing else False),
+        adult=bool(body["adult"]) if isinstance(body.get("adult"), bool) else bool(existing.adult if existing else True),
         push_arrive=kind == "visitor" and (bool(body["push_arrive"]) if isinstance(body.get("push_arrive"), bool) else bool(existing.push_arrive if existing else False)),
         trackers=_entities(body.get("trackers"), ("device_tracker.", "person.", "binary_sensor.", "sensor."), "trackers"),
         calendars=_entities(body.get("calendars"), ("calendar.",), "calendars"),
@@ -478,6 +481,23 @@ def person_sleep_switches(items: list[tuple[str, str]], persons: list[Person]) -
         if words & tokens or words & set(GROUP_WORDS):
             out.add(eid)
     return out
+
+
+def kids_alone(persons: list[Person], led: dict, house_state: str) -> dict:
+    """1.0: somebody is home (the house says so, or a child's own device) while every adult of the household is
+    away. Adults with an unclear source never count as away – no false "alone"."""
+    rows = {r["id"]: r for r in (led or {}).get("people", [])}
+    hh = [p for p in persons if p.kind == "household"]
+    adults = [p for p in hh if p.adult]
+    kids = [p for p in hh if not p.adult]
+    if not adults or not kids:
+        return {"on": False, "why": "no_adults_or_kids", "kids": []}
+    if any((rows.get(p.id) or {}).get("state") != AWAY for p in adults):
+        return {"on": False, "why": "adult_home", "kids": []}
+    seen = [p.name for p in kids if (rows.get(p.id) or {}).get("state") == HOME]
+    occupied = house_state in ("home", "asleep")
+    on = bool(seen) or occupied
+    return {"on": on, "why": "kid_device" if seen else ("house_occupied" if occupied else "house_empty"), "kids": seen}
 
 
 def ledger(persons: list[Person], states: dict[str, str | None], strengths: dict[str, str] | None = None, unknown_min: int = 0) -> dict:
