@@ -158,8 +158,22 @@ class BleMixin:
             r = next((x for x in rows if x["address"] == a), {})
             self.brain.inbox.ask("ble_moved", a, {"address": a, "detail": r.get("label"), "count": r.get("placed_err")}, now)
         self.ble.moved.clear()
+        # 1.0: a fixed address that stays on one spot for 24 h is a fixed device (TV, sensor, speaker) – Bifrost hides
+        # it on the live map by itself instead of asking a question nobody can answer without a name. It keeps
+        # serving as a reference for locating, and the list under Locating can show it again.
         for r in self.moves.still_devices(rows, now):
-            self.brain.inbox.ask("ble_fixed", r["address"], {"address": r["address"], "detail": r.get("label"), "count": 24}, now)
+            self.ble.set_settings({"address": r["address"], "hidden": True})
+            LOG.info("Bluetooth: %s stays on one spot – hidden on the live map", r.get("label") or r["address"])
+        if not getattr(self, "_ble_fixed_migrated", False):
+            self._ble_fixed_migrated = True
+            for q in self.brain.inbox.all():
+                if q.get("type") == "ble_fixed" and q.get("status") in ("open", "waiting"):
+                    addr = (q.get("facts") or {}).get("address", "")
+                    try:
+                        self.ble.set_settings({"address": addr, "hidden": True})
+                    except ValueError:
+                        pass
+                    self.brain.inbox.answer(q["id"], "yes", None, now)
 
     def _ble_connected(self) -> None:
         self.ble.status.update(connected=True, error=None, since=datetime.now(UTC).isoformat(timespec="seconds"))

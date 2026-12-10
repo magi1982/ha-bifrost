@@ -80,6 +80,7 @@
    | `sensor.bifrost_person_*` | home / away per person |
 
 5. **Learns** how reliable every sensor is. A sensor that keeps firing while the house is confirmed empty (a pet, a robot, a draft) stops counting as activity.
+6. **Finds the daily rhythm (since 1.0).** Bifrost sees every passage through an entrance: the direction comes from the order of the sensors at the door, the person from the phone that comes or goes. Passages that repeat at the same time on several days become a rhythm, for example "workdays 07:05 out through the garage". Patterns → Coming & going shows them in a 24-hour chart. Every rhythm can become `binary_sensor.bifrost_transit_…` (on while the rhythm is expected and has not happened yet today). Short motion without a second sensor nearby (mice, a draft) never counts as a person. Mark adults under People: `binary_sensor.bifrost_kids_alone` turns on when every adult is away and somebody is still home.
 
 ### How Bifrost thinks (since 0.4)
 Bifrost listens live to every used sensor (exact time and order, short door openings included) and works in three parts:

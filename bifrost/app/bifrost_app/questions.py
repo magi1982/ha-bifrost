@@ -24,6 +24,9 @@ DEV_KINDS = ("expected_missing", "unexplained", "rare", "contradiction")
 Q_TYPES = ("suspicious_entry", "duplicate", "door_role", "disturbance", "sensor_problem", "deviation", "echo", "ble_fixed", "ble_moved", "side_conflict")
 SUGGESTION_TYPES = ("duplicate", "door_role", "disturbance", "sensor_problem", "ble_fixed")
 DAILY_BUDGET = {"question": 3, "suggestion": 5}
+# 1.0: these questions describe a STATE that Bifrost re-checks on every learning run – a re-check is no new
+# occurrence ("asked 1568×" was the number of learning runs, not of events)
+STATE_TYPES = ("side_conflict", "door_role", "duplicate", "sensor_problem", "ble_fixed", "ble_moved", "echo", "disturbance")
 EXPIRE = timedelta(days=7)
 LABEL_RE = re.compile(r"^[\w .,'\-]{1,40}$", re.UNICODE)
 
@@ -61,7 +64,10 @@ class Inbox:
         if cur:
             if cur["status"] == "answered" and cur.get("answer") in ("yes", "no"):
                 return None  # already decided – never ask again
-            cur["count"] = cur.get("count", 1) + 1
+            if qtype not in STATE_TYPES:
+                cur["count"] = cur.get("count", 1) + 1
+            elif "count" in facts:
+                cur["count"] = facts["count"]
             cur["facts"] = facts
             cur["last"] = now.isoformat()
             if cur["status"] in ("waiting", "expired"):
