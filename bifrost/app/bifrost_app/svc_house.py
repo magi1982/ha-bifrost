@@ -14,7 +14,7 @@ from . import house as _house
 from . import house3d as _h3
 from . import housemap as _housemap
 from . import mapversions as _mv
-from .categories import CATEGORIES, STATUS_INCLUDED
+from .categories import CATEGORIES, STATUS_IGNORED, STATUS_INCLUDED
 from .engine import parse_time
 from .floorplan import validate_floorplan
 from .housemap import clean as _clean_map
@@ -167,12 +167,15 @@ class HouseMixin:
         lane = self._lane(now, ents)
         room_src = {p.id: [e for e in p.sources if is_room_source(e, self.brain.meta.get(e))] for p in self.brain.people.all()}
         known_areas = {a["name"] for f in floor_list for a in f["areas"]}
+        devinfo = self.device_info()
+        # 1.0: names only for what Bifrost looks at (was every entity of Home Assistant: ~230 KB per first load)
+        keep = {eid for eid, e in all_ents.items() if e.status != STATUS_IGNORED} | set(devinfo)
         return {
             **house,
             "now": now.isoformat(),
             "floors": floor_list,
             "layouts": layouts,
-            "devinfo": self.device_info(),
+            "devinfo": devinfo,
             "lane": lane,
             "avatars": house_mod.avatars(self.brain.people.all(), room_src, self._states, known_areas, now),
             "unassigned": areas.get(None, []),
@@ -188,7 +191,7 @@ class HouseMixin:
             "last_path": [{**p, "ts": p["ts"].isoformat(), "area": area_of.get(p["entity_id"]), "category": (ents.get(p["entity_id"]) and ents[p["entity_id"]].category) or ""} for p in path],
             "in_progress": (self.extra or {}).get("in_progress", []),
             "links": [{**x, "a_area": area_of.get(x["a"]), "b_area": area_of.get(x["b"])} for x in walk],
-            "names": names,
+            "names": {k: v for k, v in names.items() if k in keep},
             "people_inside_min": (self.extra or {}).get("people_inside_min", 0),
             # 0.35: every entity of HA can go on the map – not only the ones Bifrost uses ("suggested" lights too)
             "placeable": self._placeable(all_ents),

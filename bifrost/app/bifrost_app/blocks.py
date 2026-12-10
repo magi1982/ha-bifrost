@@ -21,6 +21,8 @@ import statistics
 from collections import defaultdict
 from datetime import datetime, timedelta
 
+from . import transit as _tr
+
 NEIGHBOUR_WINDOW = 30  # s: B after A within this time counts as a walk A → B
 MIN_NEIGHBOUR = 5
 BEFORE_WINDOW = 60  # s before a door opens
@@ -57,7 +59,10 @@ def bucket(ts: datetime) -> str:
 
 
 def is_door(meta: dict) -> bool:
-    """Doors and passable windows. The name wins over the device class: many contacts are set up as "window"."""
+    """Doors and passable windows. The name wins over the device class: many contacts are set up as "window".
+    1.0: doorbells, access readers ("Zutritt OK") and "is open" lamps of another system are never doors."""
+    if _tr.not_a_door(meta.get("entity_id", ""), meta) or meta.get("entity_id", "").startswith("event."):
+        return False
     dc = (meta.get("device_class") or "").lower()
     name = (meta.get("name") or "").lower() + " " + meta.get("entity_id", "").lower()
     opening = dc in DOOR_CLASSES or dc == "window" or meta.get("category") == "openings"
@@ -99,8 +104,10 @@ def learn(events: list[dict], meta: dict[str, dict], decisions: list[dict] | Non
     dec = sorted((_ts(d["ts"]), d["state"]) for d in (decisions or []))
     motions = {eid for eid, m in meta.items() if is_motion({**m, "entity_id": eid})}
     doors = {eid for eid, m in meta.items() if is_door({**m, "entity_id": eid})}
-    mon = [e for e in ev if e["kind"] == "on" and e["entity_id"] in motions]
-    dopen = [e for e in ev if e["kind"] == "on" and e["entity_id"] in doors]
+    noise, _ = _tr.noise_pulses(events, motions)  # 1.0: mice, insects, drafts – no person, never a step
+    mon = [e for e in ev if e["kind"] == "on" and e["entity_id"] in motions and (e["entity_id"], str(e["ts"])) not in noise]
+    # 1.0: one passage = one opening (a bouncing gate contact is one opening; "closed" contacts are read inverted)
+    dopen = [{"entity_id": d, "ts": t, "_t": t, "kind": "on"} for t, d in _tr.openings(events, doors, meta)]
 
     # --- neighbours and walking times
     walks: dict[tuple[str, str], list[float]] = defaultdict(list)
@@ -199,7 +206,19 @@ def learn(events: list[dict], meta: dict[str, dict], decisions: list[dict] | Non
     for en in entrances:
         en["direction"] = bool(en["inside"])  # direction needs at least an inside sensor
 
-    model = {"neighbours": neighbours, "sides": sides, "entrances": entrances, "doors": sorted(doors), "motions": sorted(motions)}
+    model = {
+        "neighbours": neighbours,
+        "sides": sides,
+        "entrances": entrances,
+        "doors": sorted(doors),
+        "motions": sorted(motions),
+        "inverted": sorted(d for d in doors if _tr.is_inverted(d, meta.get(d, {}))),
+    }
+    on_all = sorted((m["_t"], m["entity_id"]) for m in mon)
+    by_door: dict[str, list[datetime]] = defaultdict(list)
+    for d in dopen:
+        by_door[d["entity_id"]].append(d["_t"])
+    model["near"] = {d: sorted(v) for d, v in _tr.near_sensors(by_door, on_all, [x for x, _ in on_all]).items()}
     # --- door profiles (classify every past opening)
     profiles: dict[str, dict[str, dict[str, int]]] = {}
     for d in dopen:
@@ -224,31 +243,16 @@ def learn(events: list[dict], meta: dict[str, dict], decisions: list[dict] | Non
     return model
 
 
-def classify_opening(model: dict, door: str, t: datetime, motion_on: list[dict]) -> str:
-    """entry / exit / inside_only / unknown for one door opening at time t."""
-    sides = model.get("sides", {})
-    en = next((e for e in model.get("entrances", []) if e["door"] == door), None)
-    inside_s = {s for s, v in sides.items() if v["side"] == "inside"}
+def classify_opening(model: dict, door: str, t: datetime, motion_on: list[dict], access_on: list[datetime] | None = None) -> str:
+    """entry / exit / inside_only / door_used / unknown for one door opening at time t.
 
-    def fired(sensors: set[str], a: float, b: float) -> bool:
-        return any(m["entity_id"] in sensors and a <= (m["_t"] - t).total_seconds() <= b for m in motion_on)
-
-    outside_s = {s for s, v in sides.items() if v["side"] == "outside"}
-    in_before = fired(inside_s, -INSIDE_QUIET, -0.001)
-    in_after = fired(inside_s, 0, AFTER_WINDOW)
-    in_later = fired(inside_s, AFTER_WINDOW, EXIT_SILENCE)
-    if not en or not en.get("inside"):
-        # no sensor right at this door: only "opened from inside" can be told
-        return INSIDE_ONLY if in_before and (in_after or in_later) else UNKNOWN
-    if not in_before and in_after:
-        return ENTRY
-    if in_before and (in_after or in_later):
-        return INSIDE_ONLY
-    if in_before and not in_after and not in_later:
-        # Silence alone is no proof: every house has rooms without sensors. An exit needs something
-        # from outside – an outside sensor right after the door (or, later in the brain, a phone leaving).
-        return EXIT if fired(outside_s, 0, EXIT_CONFIRM) else DOOR_USED
-    return UNKNOWN
+    1.0: the ORDER of the sensors right at the door decides (see transit.py) – the last one before the opening and
+    the first one after it, ranked outside < transition < inside. The old rule ("was the house quiet before?") said
+    "only from inside" for nearly every opening in a family home where somebody is always in."""
+    rank = {s: _tr.RANK[v["side"]] for s, v in model.get("sides", {}).items() if v.get("side") in _tr.RANK}
+    on = sorted((m["_t"], m["entity_id"]) for m in motion_on if m["entity_id"] in rank)
+    near = set((model.get("near") or {}).get(door) or [])
+    return _tr.classify(t, door, on, [x for x, _ in on], rank, access_on or [], near or None)
 
 
 def door_role(profile: dict[str, dict[str, int]]) -> dict:
@@ -264,27 +268,15 @@ def door_role(profile: dict[str, dict[str, int]]) -> dict:
     return {"role": "unknown", "why": "mixed use", **tot}
 
 
-OWNER_WEIGHT = 20  # 0.27.1: the owner's answer counts like 20 observations
-
-
 def with_owner_roles(roles: dict[str, dict], owner: list[dict]) -> dict[str, dict]:
-    """0.27.1 (maintainer): the owner's answer to a door question is a strong hint, not a fixed rule.
-
-    The answer stands until at least OWNER_WEIGHT new openings since the answer clearly show another role."""
+    """1.0: the owner's answer to a door question stands. 0.27.1 let 20 new openings outweigh it – with the old
+    direction rule that meant wrong data overruled a right answer. What Bifrost learned stays visible next to it."""
     out = dict(roles)
     for o in owner or []:
         door, role = o.get("door"), o.get("role")
         if not door or role not in ("entrance", "inside_only"):
             continue
         cur = out.get(door) or {"role": "unknown"}
-        base = o.get("counts") or {}
-        new = {k: max(0, int(cur.get(k, 0)) - int(base.get(k, 0))) for k in (ENTRY, EXIT, INSIDE_ONLY, UNKNOWN)}
-        n_new = sum(new.values())
-        if n_new >= OWNER_WEIGHT:
-            fresh = door_role({"since_answer": new})
-            if fresh["role"] not in ("unknown", role):
-                out[door] = {**cur, "role": fresh["role"], "why": f"{fresh['why']} since your answer", "owner_role": role, "owner_outweighed": True}
-                continue
         out[door] = {**cur, "role": role, "why": "your answer", "owner_role": role, "learned_role": cur.get("role")}
     return out
 
@@ -411,8 +403,11 @@ def sensor_doctor(events: list[dict], meta: dict[str, dict], days: float, curren
     def group(m: dict) -> str:  # 0.48: windows are compared with windows, doors with doors
         return "window" if m.get("category") == "openings" and m.get("window") else m.get("category") or ""
 
+    def silent_by_nature(eid: str, m: dict) -> bool:  # 1.0: a bell, an access reader or an event rings now and then
+        return eid.startswith("event.") or _tr.not_a_door(eid, m)
+
     for eid, m in meta.items():
-        if m.get("category") in ("motion", "openings"):
+        if m.get("category") in ("motion", "openings") and not silent_by_nature(eid, m):
             by_cat[group(m)].append(ons.get(eid, 0) / days)
     for eid, m in meta.items():
         cat = m.get("category")
@@ -421,25 +416,27 @@ def sensor_doctor(events: list[dict], meta: dict[str, dict], days: float, curren
             per_day = ons.get(eid, 0) / days
             med = statistics.median(by_cat[g]) if by_cat[g] else 0
             hold = motion_hold(durs.get(eid, []))
-            if g == "window":
+            if g == "window" or silent_by_nature(eid, m):
                 pass  # 0.48: a window that stays shut (room air system) is no sensor problem while some window opens now and then
             elif ons.get(eid, 0) == 0 and any(v > 0 for v in by_cat[g]):
-                out.append({"entity_id": eid, "problem": "dead", "detail": f"no activity in {days:.0f} days"})
+                out.append({"entity_id": eid, "problem": "dead", "detail": f"no activity in {days:.0f} days", "days": round(days)})
             elif per_day > CHATTY_ALWAYS or (per_day > 50 and per_day > 5 * max(med, 1) and cat == "motion" and hold["n"] and hold["p50"] < FLAP_MIN):
                 # 0.48: busier than the other sensors is no problem (a hallway, 69× instead of 12×) – only a sensor that
                 # flaps (on for seconds only) or fires all the time is one
-                out.append({"entity_id": eid, "problem": "chatty", "detail": f"{per_day:.0f}× per day (typical {med:.0f})"})
+                out.append({"entity_id": eid, "problem": "chatty", "detail": f"{per_day:.0f}× per day (typical {med:.0f})", "per_day": round(per_day), "typical": round(med)})
         if eid.startswith("device_tracker.") and m.get("category") == "devices":
             if homes.get(eid, 0) == 0 and (current.get(eid) or "") != "home":
-                out.append({"entity_id": eid, "problem": "never_home", "detail": f"not home once in {days:.0f} days"})
+                out.append({"entity_id": eid, "problem": "never_home", "detail": f"not home once in {days:.0f} days", "days": round(days)})
         if cat == "motion" and eid in on_since and end is not None and (current.get(eid) in (None, "on")):
             usual = motion_hold(durs.get(eid, []))
             on_for = (end - on_since[eid]).total_seconds() / 60
             if on_for > max(STUCK_MIN, STUCK_FACTOR * usual["p90"]):  # 0.33: far beyond its own (slow) hold time
-                out.append({"entity_id": eid, "problem": "stuck", "detail": f"on for {on_for:.0f} min (usually up to {usual['p90']:.0f} min)", "minutes": round(on_for)})
+                out.append({"entity_id": eid, "problem": "stuck", "detail": f"on for {on_for:.0f} min (usually up to {usual['p90']:.0f} min)", "minutes": round(on_for), "usual": round(usual["p90"])})
         n, mins = gaps.get(eid, 0), gap_min.get(eid, 0.0)
+        if cat in ("network", "energy", "climate"):
+            continue  # 1.0: counters and meters that drop out now and then are no presence sensor problem
         if n >= GAPS_PER_DAY * days or mins >= GAP_MIN_PER_DAY * days:
-            out.append({"entity_id": eid, "problem": "gaps", "detail": f"{n}× unavailable in {days:.0f} days, {mins:.0f} min in total", "count": n, "minutes": round(mins)})
+            out.append({"entity_id": eid, "problem": "gaps", "detail": f"{n}× unavailable in {days:.0f} days, {mins:.0f} min in total", "count": n, "minutes": round(mins), "days": round(days)})
     return out
 
 
@@ -477,14 +474,31 @@ class Detector:
         self.pending: list[dict] = []  # door openings waiting for their "after" window
         self.area_of: dict[str, str] = {}  # 0.27: entity → area, for open walls
         self.open_pairs: set = set()
+        self.closed_at: dict[str, datetime] = {}
+        self.access_on: list[datetime] = []
 
     def feed(self, edge: dict) -> None:
         e = {**edge, "_t": _ts(edge["ts"])}
+        eid = e.get("entity_id")
+        if eid in set(self.model.get("doors", [])):
+            inv = eid in set(self.model.get("inverted", []))
+            if e.get("kind") == ("on" if inv else "off"):
+                self.closed_at[eid] = e["_t"]
+                return
+            if e.get("kind") != ("off" if inv else "on"):
+                return
+            closed = self.closed_at.pop(eid, None)
+            if closed is not None and (e["_t"] - closed).total_seconds() < _tr.REOPEN_S:
+                return  # 1.0: the same passage (bouncing contact)
+            self.pending.append({**e, "kind": "on"})
+            return
         if e.get("kind") != "on":
             return
+        if e.get("access"):
+            self.access_on.append(e["_t"])
+            self.access_on = self.access_on[-20:]
+            return
         self.recent.append(e)
-        if e["entity_id"] in set(self.model.get("doors", [])):
-            self.pending.append(e)
 
     def tick(self, now: datetime) -> list[dict]:
         """Return newly classified openings: {door, ts, result}."""
@@ -495,11 +509,11 @@ class Detector:
         mon = [r for r in self.recent if r["entity_id"] in motions]
         for p in self.pending:
             age = (now - p["_t"]).total_seconds()
-            if age < AFTER_WINDOW:
+            if age < _tr.WINDOW_S:
                 keep.append(p)
                 continue
-            res = classify_opening(self.model, p["entity_id"], p["_t"], mon)
-            if res in (EXIT, DOOR_USED) and age < EXIT_SILENCE:
+            res = classify_opening(self.model, p["entity_id"], p["_t"], mon, self.access_on)
+            if res in (EXIT, DOOR_USED) and age < EXIT_SILENCE:  # an exit is reported after the silence (safety: unchanged)
                 keep.append(p)  # an exit is only sure after the silence
                 continue
             out.append({"door": p["entity_id"], "ts": p["_t"].isoformat(), "result": res})

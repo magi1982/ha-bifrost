@@ -42,7 +42,9 @@ def test_mine_finds_all_kinds():
     assert {"sequence", "phase", "weekly", "machine", "coupling"} <= kinds
     seq = max((p for p in m["patterns"] if p["kind"] == "sequence"), key=lambda p: len(p["steps"]))
     assert "light.hall" not in seq["steps"]  # the automatic light is merged into the motion that switches it
-    assert seq["steps"][:2] == ["binary_sensor.hall", "sensor.coffee"] and seq["days"] >= 20
+    # 1.0: a power jump (coffee machine) follows a person with delay – it is no step of a sequence any more
+    assert seq["steps"][:2] == ["binary_sensor.hall", "light.kitchen"] and seq["days"] >= 20
+    assert "sensor.coffee" not in seq["steps"]
     assert any(p["kind"] == "machine" and p["entity_id"] == "switch.pool_pump" for p in m["patterns"])
     assert not any(p["kind"] == "machine" and p["entity_id"] == "binary_sensor.hall" for p in m["patterns"])
     co = [p for p in m["patterns"] if p["kind"] == "coupling" and p["b"] == "switch.dishwasher"]

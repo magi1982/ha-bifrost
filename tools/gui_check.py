@@ -24,6 +24,7 @@ TABS = [
     "loc/rx",
     "loc/signal",
     "loc/near",
+    "recog/rhythm",
     "recog/routines",
     "safety/incidents",
     "safety/questions",

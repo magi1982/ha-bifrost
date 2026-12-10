@@ -72,13 +72,14 @@ def test_mode_away_by_a_person_is_a_strong_hint():
 
 
 # --- 5 door answers ----------------------------------------------------------------------------------------
-def test_the_owner_answer_is_a_strong_hint_that_much_new_data_can_change():
+def test_the_owner_answer_stands_and_the_learned_role_stays_visible():
     learned = {"binary_sensor.garden": {"role": "inside_only", "entry": 0, "exit": 1, "inside_only": 9, "unknown": 0}}
     owner = [{"door": "binary_sensor.garden", "role": "entrance", "counts": {"entry": 0, "exit": 1, "inside_only": 9, "unknown": 0}}]
     assert blocks.with_owner_roles(learned, owner)["binary_sensor.garden"]["role"] == "entrance"
     later = {"binary_sensor.garden": {"role": "inside_only", "entry": 0, "exit": 1, "inside_only": 40, "unknown": 0}}
     r = blocks.with_owner_roles(later, owner)["binary_sensor.garden"]
-    assert r["role"] == "inside_only" and r["owner_outweighed"]
+    # 1.0: wrong data must never overrule a right answer – the learned role is shown next to it
+    assert r["role"] == "entrance" and r["learned_role"] == "inside_only" and "owner_outweighed" not in r
 
 
 # --- 7 timing ----------------------------------------------------------------------------------------------

@@ -2,6 +2,49 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] – 2026-12-09
+
+Bifrost 1.0 finds the daily rhythm of a household: who comes and goes, through which entrance and when. It works in any house without names or set-up.
+
+### Coming & going (new page under Patterns)
+- **Direction by sensor order:** the last sensor before the door and the first one after it decide. Outside, transition room (garage, porch) and inside each have a rank. Before, a door counted as "opened from inside" as soon as somebody else was home.
+- **Sensors of the door:** only motion sensors that fire around this door's openings decide its direction. Somebody at another entrance in the same minute no longer counts.
+- **Access readers:** a granted NFC, code or fingerprint at the door right before it opens counts as "somebody stood outside".
+- **One passage, one opening:** a contact that opens again within 3 minutes is the same passage. Contacts named "closed" are read inverted.
+- **Entrances:** all doors of a transition room are one entrance. Gate and garage door in a row are one passage.
+- **Person:** a phone that comes home right after an entry, or leaves up to 20 minutes after an exit, names the person.
+- **Rhythms:** passages of the same entrance, direction and kind of day at a similar time on 3 or more days become a rhythm. The time window comes from the data (no fixed hours).
+- **Chart:** a 24-hour chart shows every rhythm with typical time, middle half and earliest to latest. A list shows the last passages, the doors in detail and the filtered noise.
+- **Entities:** every rhythm can become `binary_sensor.bifrost_transit_…`. It is on while the rhythm is expected now and has not happened yet today. Attributes: `done`, `done_at`, `late`, `window`, `who`.
+
+### Noise filter
+- **Short isolated motion is no person:** a pulse under 15 s without a second motion sensor within 90 s is filtered (mice, rats, insects, a draft). It never counts for doors, entrances or routines.
+
+### Doors
+- **Doorbells, access readers and "is open" lamps are no doors.** They no longer get door questions or "dead" problems.
+- **Your answer stands:** your answer to a door question is no longer outweighed by new data. The learned role shows next to it.
+- **Live detection** uses the same order rule and ignores a bouncing contact. Exits are still reported only after the silence (safety unchanged).
+
+### Everyday life
+- **Steps are what a person does:** motion, doors, switches, media, access and passages. Power and climate jumps, network counters and phones no longer fill the sequences.
+- **No raw "block" step:** passages in a sequence show as "Entry · Front door".
+
+### Kids home without adults
+- **New person setting "Adult".**
+- **New entity `binary_sensor.bifrost_kids_alone`:** on when every adult is away and somebody is still home. An adult with an unclear source never counts as away.
+
+### Questions
+- **One list:** Events shows only the questions of its events and links to Questions. Before, both pages showed the same questions.
+- **Counts are real:** a question that Bifrost only re-checks (side, door, duplicate, sensor problem) no longer counts up with every learning run.
+- **Fixed Bluetooth devices:** a device with a fixed address that stays on one spot for 24 h is hidden on the live map by itself. There is no question without a name any more.
+- **Groups are no duplicates:** a Home Assistant group (for example a light group) is never asked as a duplicate of its members.
+- **Sensor problems in your language:** "dead", "flapping", "gaps" and others use the UI language. Network, energy and climate counters no longer report gaps.
+- **Door question in plain words:** "Is this door only opened from inside?" instead of "Garden door?".
+
+### Bridge and app
+- **Entities come back after a Home Assistant restart:** the app retries the bridge every 10 s on a fresh connection. Before, entities could stay unavailable until the app restarted.
+- **Smaller first load of the live map:** names only for entities Bifrost uses (was every entity of Home Assistant).
+
 ## [0.55.4] – 2026-12-09
 
 ### Bluetooth: gateways that are gone leave Bifrost
