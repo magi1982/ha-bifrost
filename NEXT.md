@@ -6,6 +6,14 @@
 - **0.4.0** – built and tested, **not released yet**: the roadmap 0.4–1.0 below is implemented in one go (163 tests, synthetic household, GUI check). Still open, see the `⏳` marks: Loxone read-only connector (alarm state, NFC user), push question, real ESP32/IRK scanners, CO₂ test, backtesting on real data. The alarm signal stays off until the release gate is green on real data.
 - Everything below is the agreed concept. It is built **one version at a time**; every version is released only after the maintainer's OK.
 
+## 1.0.0 · Coming & going (built 2026-12-09, waiting for release OK)
+- **Scope:** transits (direction by sensor order, door sensors, access readers, one passage per opening, entrance groups, person by phone), rhythms with data-driven time windows, noise pulse filter, door role keeps the owner's answer, person-made everyday steps, kids-alone entity with an "Adult" setting, one question list, real question counts, fixed BLE devices hidden automatically, HA groups never duplicates, localised sensor problems, smaller live payload, bridge entities after an HA restart.
+- **Entities:** `binary_sensor.bifrost_transit_<slug>` (opt-in per rhythm), `binary_sensor.bifrost_kids_alone`.
+- **UI:** Patterns → Coming & going (24-h chart with "How to read", rhythm list with entity switch, last passages, doors, noise).
+- **Limits:** a rhythm needs 4 alike passages on 3 days; weekend rhythms need weekends. Phones that leave the Wi-Fi late give few names. Exits stay delayed by the silence (safety).
+- **Tests:** tests/test_transit_100.py, tests/test_questions_100.py.
+- **Open:** pattern names in the entity list come from the facts; HA group detection needs the `entity_id` attribute.
+
 ## 2 · Principles
 - **Works in any house.** Nothing house-specific is hard-coded (rooms, doors, names). Bifrost observes, discovers, proposes with a reason ("in 23 of 25 cases …") and the owner confirms. Only what cannot be measured is asked once.
 - **Safe first.** Rather "Unknown" than a wrong "empty". A wrong "home" is only inconvenient.

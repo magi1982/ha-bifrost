@@ -65,6 +65,7 @@
 3. **Entscheidet**: Home · Asleep · Leaving · Away · Arriving · Unknown – mit Sicherheit in Prozent und verständlichen Gründen.
 4. **Stellt das Ergebnis als Entitäten bereit**, die du in eigenen Automationen und Dashboards nutzen kannst (Tabelle oben).
 5. **Lernt**, wie zuverlässig jeder Sensor ist. Ein Sensor, der immer wieder auslöst, während das Haus nachweislich leer ist (Haustier, Saugroboter, Durchzug), zählt nicht mehr als Aktivität.
+6. **Findet den Tagesrhythmus (ab 1.0).** Bifrost sieht jeden Durchgang durch einen Eingang: Die Richtung kommt aus der Reihenfolge der Melder an der Tür, die Person aus dem Handy, das kommt oder geht. Durchgänge, die sich an mehreren Tagen zur gleichen Zeit wiederholen, werden ein Rhythmus, zum Beispiel „werktags 07:05 raus durch die Garage“. Muster → Kommen & Gehen zeigt sie in einem 24-Stunden-Diagramm. Jeder Rhythmus kann `binary_sensor.bifrost_transit_…` werden (an, solange der Rhythmus erwartet wird und heute noch nicht passiert ist). Kurze Bewegung ohne zweiten Melder in der Nähe (Mäuse, Luftzug) zählt nie als Person. Markiere Erwachsene unter Personen: `binary_sensor.bifrost_kids_alone` geht an, wenn alle Erwachsenen weg sind und trotzdem jemand daheim ist.
 
 ### Wie Bifrost denkt (ab 0.4)
 Bifrost hört live auf jeden genutzten Sensor (genaue Uhrzeit und Reihenfolge, auch kurze Türöffnungen) und arbeitet in drei Teilen:

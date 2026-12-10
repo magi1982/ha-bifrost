@@ -31,6 +31,7 @@ from . import ratings as _ratings
 from . import returns as _returns
 from . import sides as _sides
 from . import special as _special
+from . import transit as _transit
 from . import transitions as _transitions
 from . import visit as _visit
 from . import windowwatch as _ww
@@ -63,6 +64,17 @@ from .svc_publish import PublishMixin
 from .svc_traffic import TrafficMixin
 
 LOG = logging.getLogger(__name__)
+
+
+def _not_groups(dups: list[dict], states: dict) -> list[dict]:
+    """1.0: a Home Assistant group (light group, area group) switches together with its members – that is no
+    duplicate sensor, never ask about it."""
+
+    def members(eid: str) -> set:
+        m = ((states.get(eid) or {}).get("attributes") or {}).get("entity_id")
+        return set(m) if isinstance(m, list) else set()
+
+    return [d for d in dups if not (members(d["a"]) or members(d["b"]) or d["a"] in members(d["b"]) or d["b"] in members(d["a"]))]
 
 
 @dataclass
@@ -877,7 +889,7 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
         try:
             with self._lock:
                 current = {k: e.state for k, e in self.snap.entities.items()}
-            res = self.brain.learn(now, cal_entries, self.duplicates.candidates(), current)
+            res = self.brain.learn(now, cal_entries, _not_groups(self.duplicates.candidates(), getattr(self, "_states", {}) or {}), current)
             with self._lock:
                 self._apply_roles()  # learned entrances change which doors trigger a check
             LOG.info("Recognition learned: %s", res)
@@ -895,7 +907,9 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
                     evs = [e for e in evs if (e["entity_id"], str(e["ts"])) not in robot]
             except Exception:  # noqa: BLE001 – the robot filter is a help; everyday still learns without it
                 LOG.exception("Robot filter for everyday life failed")
-            model = _everyday.mine(evs, self._area_of(), now, self.store.get_obj("model", "everyday"))
+            motions = {e for e, m in self.brain.meta.items() if m.get("category") == "motion"}
+            noise, _n = _transit.noise_pulses(evs, motions)  # 1.0: mice and drafts are no step of a routine
+            model = _everyday.mine(evs, self._area_of(), now, self.store.get_obj("model", "everyday"), noise)
             self.store.put_obj("model", "everyday", model)
             LOG.info("Everyday life: %d patterns from %d days", len(model["patterns"]), model["days"])
         except Exception:  # noqa: BLE001
@@ -1829,6 +1843,9 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
             name = (user.get(p["id"]) or {}).get("name")
             title = name or f"{p['kind']} {p.get('area') or ''} {p.get('from', p.get('at', ''))}".strip()
             items[p["id"]] = {**p, "type": "everyday", "title": title}
+        for r in (getattr(self.brain, "transits", None) or {}).get("routines", []):  # 1.0: daily passages
+            title = f"{'in' if r['dir'] == 'entry' else 'out'} {r.get('entrance_name') or ''} {r['time']}".strip()
+            items[r["id"]] = {**r, "type": "transit", "title": title}
         return items
 
     def pattern_entities(self) -> dict[str, str]:
@@ -1906,6 +1923,19 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
             on, extra = _everyday.active_now(it, now, cache["today"])
             state = "on" if on else "off"
             attrs.update(extra, name=it.get("title"))
+        elif it["type"] == "transit":
+            if "transits_today" not in cache:
+                midnight = now.astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+                rows = self.store.events_since(midnight, limit=20000) if "today" not in cache else cache["today"]
+                cache["today"] = rows
+                cache["transits_today"] = [
+                    {"t": e["ts"], "doors": [str(e.get("state") or " ").split(" ", 1)[-1]], "dir": str(e.get("state") or "").split(" ", 1)[0]} for e in rows if e.get("kind") == "block"
+                ]
+            st = _transit.state_now(it, now, cache["transits_today"])
+            state = "on" if st["in_window"] and not st["done"] else "off"  # on = expected now, not happened yet
+            attrs.update(st, time=it.get("time"), window=f"{it.get('from')}–{it.get('to')}", direction=it.get("dir"), days=it.get("days"),
+                         entrance=it.get("entrance_name"), who=[w["name"] for w in it.get("who", [])], seen=it.get("seen"), regular=it.get("regular"))  # fmt: skip
+            attrs["icon"] = "mdi:door-open" if it.get("dir") == "entry" else "mdi:exit-run"
         elif it["type"] == "person":
             row = led.get(pid[2:]) or {}
             state = "on" if row.get("state") == "home" else "off"
@@ -1918,12 +1948,26 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
             attrs.update(goal=it.get("goal"), door=door)
         self.out.set_state(f"binary_sensor.bifrost_{slug}", state, attrs)
 
+    def transits_view(self) -> dict:
+        """1.0: coming and going – routines, the last passages, door statistics and the noise filter."""
+        tr = getattr(self.brain, "transits", None) or {}
+        names = self._names()
+        return {
+            "routines": tr.get("routines", []),
+            "last": list(reversed(tr.get("transits", [])))[:40],
+            "doors": [{"door": d, "name": names.get(d, d), **v} for d, v in (tr.get("doors") or {}).items()],
+            "noise": tr.get("noise") or {},
+            "not_doors": tr.get("not_doors", []),
+            "days": tr.get("days", 0),
+        }
+
     def recognition_view(self) -> dict:
         return {
             **self.brain.recognition_view(self._names()),
             "in_progress": (self.extra or {}).get("in_progress", []),
             "names": self._names(),
             "entities": self.pattern_entities(),
+            "transits": self.transits_view(),
             "ha_names": self.pattern_ha_names() if self.out.bridge_ready else {},  # 0.27.1: names given in HA
             "calendars": self.calendars_view(),
         }

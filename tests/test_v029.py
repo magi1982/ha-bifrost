@@ -1,5 +1,6 @@
 """0.29: fresh air, windows left open, test switch with reason, hide anything, furniture with a device, the card."""
 
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -93,7 +94,7 @@ def test_ui_and_card_have_the_new_parts():
     assert 'id="peTrayQ"' in HTML and 'clk("hmUndo")' in HTML and "ctrlKey||ev.metaKey" in HTML and 'id="peDup"' in HTML
     for key in ("sk_test_off", "sk_off_why", "pets_list", "lamp_bedside", "fu_tv", "pe_style_spots", "pe_search"):
         assert HTML.count(key + ":") == 2, key
-    assert 'const CARD_VERSION = "0.' in CARD_JS and "D.links" in CARD_JS
+    assert re.search(r'const CARD_VERSION = "\d+\.', CARD_JS) and "D.links" in CARD_JS
     for part in ("D.night", "D.weather", "D.asleep", "D.air", "D.ring", '"tv" && L0 && L0.playing', "tq.spots", 'querySelector("#mapbox")'):
         assert part in CARD_JS, part
 

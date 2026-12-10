@@ -110,6 +110,12 @@ Home Assistant gives an app only the values of the strongest gateway. The **Bifr
 
 The bridge reads Bluetooth only. It carries Bifrost's own entities and adds `binary_sensor.bifrost_bridge_connected`. It sends nothing out of Home Assistant. It sends changes every 0.5 s; the option *Send interval* also offers 0.25 s. Without the bridge, Bluetooth locating, calibration and Bluetooth signals are off. Saved calibration points and placements stay stored. Locating → Receivers shows the state and a *Check again* button.
 
+### New in 1.0
+- **Coming & going:** Patterns → Coming & going shows every passage with direction, entrance and person, and the daily rhythms. Every rhythm can become an entity.
+- **Noise filter:** short motion without a second sensor nearby (mice, a draft) never counts as a person.
+- **Kids home without adults:** mark adults under People. `binary_sensor.bifrost_kids_alone` turns on when every adult is away and somebody is home.
+- **Fewer, better questions:** one question list, real counts, no questions about doorbells, groups or unnamed Bluetooth devices.
+
 ### New in 0.55
 - **0.55.1 – finished image:** Home Assistant downloads the finished app image instead of building it. Updates are faster; your data stays.
 - **Finished app images:** GitHub builds the app for amd64 and aarch64 with the official Home Assistant builder. A health check lets the watchdog restart Bifrost if its web server stops. Nothing changes in the use of the app.
@@ -567,6 +573,12 @@ Home Assistant gibt einer App nur die Werte des stärksten Gateways. Die Integra
 5. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bifrost Bridge**.
 
 Die Bridge liest Bluetooth nur. Sie trägt die Entitäten von Bifrost und legt `binary_sensor.bifrost_bridge_connected` an. Sie sendet nichts aus Home Assistant hinaus. Sie sendet alle 0,5 s die Änderungen; die Option *Sendeintervall* bietet auch 0,25 s. Ohne Bridge sind Bluetooth-Ortung, Einmessen und Bluetooth-Signale aus. Gespeicherte Messpunkte und Platzierungen bleiben. Ortung → Empfänger zeigt den Zustand und den Knopf *Erneut prüfen*.
+
+### Neu in 1.0
+- **Kommen & Gehen:** Muster → Kommen & Gehen zeigt jeden Durchgang mit Richtung, Eingang und Person sowie die Tagesrhythmen. Jeder Rhythmus kann eine Entität werden.
+- **Störfilter:** Kurze Bewegung ohne zweiten Melder in der Nähe (Mäuse, Luftzug) zählt nie als Person.
+- **Kinder ohne Erwachsene:** Erwachsene unter Personen markieren. `binary_sensor.bifrost_kids_alone` geht an, wenn alle Erwachsenen weg sind und jemand daheim ist.
+- **Weniger, bessere Fragen:** eine Fragenliste, echte Zähler, keine Fragen zu Klingeln, Gruppen oder namenlosen Bluetooth-Geräten.
 
 ### Neu in 0.55
 - **0.55.1 – fertiges Image:** Home Assistant lädt das fertige App-Image herunter, statt es zu bauen. Updates sind schneller; deine Daten bleiben.
