@@ -127,6 +127,7 @@ DEV_PUSH_MAX = 5  # pushes for strange moments per day
 # "patterns" = unusual moments (the old "dev_push" switch), the others group the pushes below.
 PUSH_TOPICS = ("security", "patterns", "windows", "doorbell", "visitors", "bluetooth", "signals", "sources", "gateways")
 RETRY_S = 10  # seconds between tries while Home Assistant does not answer
+LEARN_EVERY = timedelta(hours=6)  # learning run interval (patterns, calendars); the UI shows last and next run
 
 
 def _pattern_uid(pid: str) -> str:
@@ -840,7 +841,7 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
         the same time. Returns False when a run is already going."""
         if not self._learn_lock.acquire(blocking=False):
             return False
-        self._last_learn = now or datetime.now(UTC)  # also when it fails: the next try comes in 6 h, not every tick
+        self._last_learn = now or datetime.now(UTC)  # also when it fails: the next try comes after LEARN_EVERY, not every tick
 
         def run() -> None:
             try:
@@ -931,7 +932,7 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
         read = self.store.get_obj("model", "calread") or {}
         return {
             "read": {"at": read.get("at"), "calendars": [{"name": names.get(c, c), **v} for c, v in (read.get("calendars") or {}).items()], "almost": read.get("almost", [])},
-            "next_learn": (self._last_learn + timedelta(hours=6)).isoformat() if self._last_learn else None,
+            "next_learn": (self._last_learn + LEARN_EVERY).isoformat() if self._last_learn else None,
             "hindsight_empty_h": ((self.brain.hind or {}).get("stats") or {}).get("empty_h"),
             "used": [{"entity_id": c, "name": names.get(c, c)} for c in used],
             "enabled": bool(self.options.get("learn_calendars", True)),
@@ -1309,7 +1310,7 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
             "stream": stream,
             "signals": sum(1 for e in self.snap.entities.values() if e.status == STATUS_INCLUDED),
             "last_learn": self._last_learn.isoformat() if self._last_learn else None,
-            "next_learn": (self._last_learn + timedelta(hours=6)).isoformat() if self._last_learn else None,
+            "next_learn": (self._last_learn + LEARN_EVERY).isoformat() if self._last_learn else None,
             "learning": self.learning_running(),
             "learn_steps": self.brain.learn_steps,
             "hindsight": (self.brain.hind or {}).get("stats"),
@@ -1961,9 +1962,26 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
             "days": tr.get("days", 0),
         }
 
-    def recognition_view(self) -> dict:
+    def learn_progress(self, now: datetime | None = None) -> dict:
+        """Numbers for the card "Learning progress": sensor changes today / stored, last and next learning run."""
+        now = now or datetime.now(UTC)
+        midnight = now.astimezone().replace(hour=0, minute=0, second=0, microsecond=0)
+        last = self._last_learn  # memory only: after a restart "Unclear" until the first run
         return {
-            **self.brain.recognition_view(self._names()),
+            "events_today": self.store.count_events_since(midnight),
+            "events_total": self.store.count_events_since(datetime(1970, 1, 1, tzinfo=UTC)),
+            "kept_days": self.store.retention_days,
+            "last_run": last.isoformat() if last else None,
+            "next_run": (self._last_learn + LEARN_EVERY).isoformat() if self._last_learn else None,
+            "running": self.learning_running(),
+        }
+
+    def recognition_view(self) -> dict:
+        view = self.brain.recognition_view(self._names())
+        if isinstance(view.get("learn"), dict):
+            view["learn"] = {**view["learn"], **self.learn_progress()}
+        return {
+            **view,
             "in_progress": (self.extra or {}).get("in_progress", []),
             "names": self._names(),
             "entities": self.pattern_entities(),
@@ -2640,7 +2658,7 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
                     self.window_tick(now)
                 except Exception:  # noqa: BLE001 – the window watch must never stop the loop
                     LOG.exception("Window watch tick failed")
-                if self._last_learn is None or now - self._last_learn > timedelta(hours=6):
+                if self._last_learn is None or now - self._last_learn > LEARN_EVERY:
                     self.request_learn(now)
             except HAError as err:
                 LOG.error("Home Assistant not reachable: %s", err)
