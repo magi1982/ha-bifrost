@@ -28,11 +28,11 @@ def test_today_counts_from_local_midnight(svc, tmp_path):
     from bifrost_app.store import Store
 
     store = Store(str(tmp_path / "m.db"))
-    now = datetime.now().astimezone().replace(hour=12, minute=0, second=0, microsecond=0)
+    now = datetime(2026, 5, 3, 12, 0).astimezone()  # fixed local noon
     midnight = now.replace(hour=0)
     store.add_event(midnight - timedelta(minutes=1), "binary_sensor.a", "A", "motion", "Evidence", "on")
     store.add_event(midnight + timedelta(minutes=1), "binary_sensor.a", "A", "motion", "Evidence", "off")
-    store.add_event(now - timedelta(days=3), "binary_sensor.a", "A", "motion", "Evidence", "on")
+    store.add_event(datetime(2026, 4, 30, 9, 0).astimezone(), "binary_sensor.a", "A", "motion", "Evidence", "on")
     old_store = svc.store
     svc.store = store
     try:
@@ -52,6 +52,7 @@ def test_next_run_is_last_run_plus_interval(svc):
     finally:
         svc._last_learn = old
     assert service_mod.LEARN_EVERY == timedelta(hours=6)
+    assert lp["every_h"] == 6
     assert lp["last_run"] == last.isoformat()
     assert lp["next_run"] == (last + service_mod.LEARN_EVERY).isoformat()
 

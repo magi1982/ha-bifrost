@@ -1974,6 +1974,7 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
             "last_run": last.isoformat() if last else None,
             "next_run": (self._last_learn + LEARN_EVERY).isoformat() if self._last_learn else None,
             "running": self.learning_running(),
+            "every_h": round(LEARN_EVERY.total_seconds() / 3600),
         }
 
     def recognition_view(self) -> dict:
