@@ -1335,7 +1335,7 @@ function learnCard(d){var L=d.learn;if(!L)return "";var newN=(L.new||[]).filter(
   var h='<div class="card">'+u48Head("bulb",t("lp_title"),fmtK("lp_hint2",{h:hrs}),newN?pill(newN+" "+t("lp_new"),"var(--n-mag)",true):"");
   if(L.events_total===0)h+='<div class="hint">'+esc(t("lp_empty"))+'</div>';
   else h+='<div class="lgroup">'+
-   u48Row(ic("motion"),"var(--n-cyan)",t("lp_today"),esc(t("lp_today_d")),pill(num(L.events_today),"var(--n-cyan)",true))+
+   u48Row(ic("motion"),"var(--n-cyan)",t("lp_today"),esc(t("lp_today_d")),val(num(L.events_today)))+
    u48Row(ic("block"),"var(--n-blue)",t("lp_total"),esc(fmtK("lp_total_d",{n:L.kept_days||90})),val(num(L.events_total)))+
    u48Row(ic("cal"),"var(--n-violet)",t("lp_since_t"),"",val(day(L.since)))+
    u48Row(ic("check"),"var(--n-teal)",t("lp_last"),"",val(when(L.last_run)))+
