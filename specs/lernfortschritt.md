@@ -20,7 +20,7 @@ Size: M · UI: yes · Security-relevant: no (read only, no new input)
 
 ## Decisions (standards chosen by Claude)
 1. Word: GLOSSARY.md uses "event"/„Ereignis“ for something unusual Bifrost reports. The collected data are "sensor changes"/„Sensor-Änderungen“ (new glossary row).
-2. The 7 progress bars and the "new" badge stay in the card, folded under "Details".
+2. The 7 progress bars and the "new" badge stay in the card, folded under "What Bifrost can already do" / „Was Bifrost schon kann“; a reached goal shows a check and the word "reached", the number is capped at the goal.
 3. "Total" counts what is stored. Bifrost keeps sensor changes for `retention_days` (90); the row says "last 90 days".
 4. "Today" = from local midnight.
 5. `last_run` = `_last_learn` (memory only); after a restart the card shows "Unclear" until the first run (UX: simpler and honest).
