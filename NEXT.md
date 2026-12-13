@@ -714,6 +714,7 @@ Found in a code review; recommended **before** new features:
 7. Smaller: reasons translated by regex on English text (structured reasons would be safer), `service.py` god class, night = hour < 6 fixed, stale engine docstring, old screenshots `s1–s3.png` in the repo root.
 
 ### Idea · Learning progress (requested 27.11.)
+- **Built on branch `feat/lernfortschritt`, waits for OK** (13.12.): first slice only – the card at the top of Pattern recognition shows collected today / stored, learning since, last and next learning run. No button, no entity, no "almost there" list yet. Spec: `specs/lernfortschritt.md`.
 - Card "Learning progress" at the top of Pattern recognition: learning since, events collected (today/total), last and next learning run, button "Learn now".
 - "Almost there": candidates below the thresholds with progress bars – routines (seen x of 5, precision), entrances (openings with direction x of 5), neighbours (count, walking time), people timing (weekdays learned), calendar words (x of 5).
 - "Newly detected": patterns that just passed, with date; badge "New" for 7 days in the lists.
