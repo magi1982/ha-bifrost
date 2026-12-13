@@ -11,3 +11,18 @@ floorplans/
 scan-results/
 .env
 CLAUDE.local.md
+
+# --- Zusatz aus claude-agents: private und lokale Dateien ---
+.claude/settings.local.json
+.claude/agenten-lauf.json
+.env.*
+!.env.example
+secrets.yaml
+*.pem
+*.key
+*.log
+coverage/
+htmlcov/
+.obsidian/workspace*.json
+.obsidian/cache
+.trash/

@@ -3,7 +3,7 @@
 Bifrost is a local Home Assistant app (stdlib-only Python, served via Ingress) that answers "is the house empty?" and, once proven, signals "house empty confirmed" to an alarm system. It **never disarms** anything.
 
 ## Working rules (from the maintainer)
-- Answer in **German**. Changelog and release notes in English; README and app docs (bifrost/DOCS.md) in English **and** German.
+- Answer in **German** (Swiss spelling: "ss", never the Eszett). Changelog and release notes in English; README and app docs (bifrost/DOCS.md) in English **and** German.
 - Ideas go to `NEXT.md` first; write code only after the maintainer says "mach es". Every new version is first written up in `NEXT.md` as its own section (scope, entities/UI, limits, open questions, tests) and discussed before any programming.
 - **Simple language (ASD-STE100)** for my answers, app texts, DOCS and changelog: one instruction per sentence, at most 20 words; descriptions at most 25 words; active voice; imperative for instructions; one word = one meaning – use the words in `GLOSSARY.md`.
 - Every update: security check (input validation, permissions, no secrets, bandit), tests for new logic, all tests green, then show a checklist (Security, Tests, Privacy, Best practices, Docs).
@@ -37,3 +37,10 @@ python3 tools/backtest.py /path/to/bifrost.db              # hindsight vs past d
 - `statecache.py` + `svc_traffic.py` (0.49 "read only what Bifrost needs"): the stream uses `subscribe_entities` with `entity_ids` = used + suggested (setting) + entities the config names (people, map, alarm, hot water, BLE siblings) + small domains; New = one `GET /api/states/<id>`, Off/Unclear = nothing, `disabled_by` = never. `evaluate()`, `_seed_edges()` and BLE freshness read the cache, never `/api/states`. Registry events change only their entry; one full sync at start, each night (03:30 setting) and with "Scan now". **Decision:** `subscribe_entities`, not `subscribe_trigger` – its compressed context (`c` = id string, or `{id, parent_id, user_id}`; diffs carry only what changed) merged into the last context gives the exact context, so the origin stays (proved in `tests/test_v049_traffic.py`). Registries: `config/entity_registry/list`, not `list_for_display` – the latter leaves out disabled entities and `disabled_by`/`unique_id`. Full reads that are left: the very first 0.49 start (no snapshot), `evaluate()` while the live stream is down, `Outlet.leftovers()` (at most once an hour, Setup card).
 - `web.py` – HTTP API; POSTs need header `X-Bifrost-Request: 1`, bodies are size-limited and validated.
 - `static/index.html` – the whole UI (one file); tabs Status · People · House · Patterns · Incidents · Balance · Setup.
+
+## Agent team (plugin `agenten-team`)
+- General rules, UX and security come from the plugin `agenten-team` (repo `magi1982/claude-agents`).
+- German answers use Swiss spelling: always "ss", never the Eszett.
+- When the maintainer says "**mach es**": run the skill `agenten-team:mach-es` (plan → build on a `claude/…` branch → UX → tester → security → review → reflect → report). Ask before every push.
+- If the plugin is not loaded: follow the same steps with built-in subagents and say in the report that the plugin was missing.
+- UI work follows the shared design system (skill `agenten-team:design-system`).
