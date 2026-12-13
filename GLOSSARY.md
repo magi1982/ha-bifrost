@@ -27,6 +27,7 @@ Alle Texte (App, DOCS, README, Changelog) nutzen diese Wörter und keine Synonym
 | 0.51: The floor opening above a stair | stair hole | Treppenloch | stairwell / Treppenauge |
 | 0.51: A floor opening over a lower room (gallery, high room) | open space | Luftraum | void, atrium |
 | Something unusual Bifrost reports | event | Ereignis | incident / Vorfall |
+| A new state of a sensor that Bifrost stores and learns from | sensor change | Sensor-Änderung | event / Ereignis |
 | Bifrost asks the owner | question for you | Rückfrage | – |
 | Hint how to improve | tip | Tipp | optimisation / Optimierung, suggestion |
 | Home Assistant area | area | Bereich | zone (for an area) |
