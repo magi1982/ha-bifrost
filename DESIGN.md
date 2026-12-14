@@ -138,7 +138,8 @@ The map keeps its neon glow in dark mode.
 
 ## 5. Interaction rules
 
-- **Menu (0.38)** (layout 0.40): 7 areas that each answer one question, plus "Experts" at the end (no global expert switch). At most 2 levels: area → page. ≥ 700 px: side rail with icons, Settings and Experts below a line. < 700 px: bottom bar Home · Map · People · Safety · More (sheet). Pages are tabs with a blue line; every page shows its title and question. Technical numbers (dB, weights, raw entities) live under Experts; a simple page links there with "Details". Words come from GLOSSARY.md only.
+- **Menu (1.1, shared design of all apps):** 4 areas + gear: Home · Map · People · Safety · ⚙ Settings; no own sidebar, no "More" sheet. ≥ 871 px: tabs with icon and word at the top, the gear on the right. ≤ 870 px: bottom bar with 5 items. "Advanced" (former Experts) opens from the end of the Settings tabs and has a back tab. A 3 px accent line (violet, magenta, orange, teal) sits under the app bar. Locating moved to People, Habits to Home.
+- **Menu (0.38, replaced by 1.1)** (layout 0.40): 7 areas that each answer one question, plus "Experts" at the end (no global expert switch). At most 2 levels: area → page. ≥ 700 px: side rail with icons, Settings and Experts below a line. < 700 px: bottom bar Home · Map · People · Safety · More (sheet). Pages are tabs with a blue line; every page shows its title and question. Technical numbers (dB, weights, raw entities) live under Experts; a simple page links there with "Details". Words come from GLOSSARY.md only.
 
 - Long choice lists (> 8 entries) open with a search field at the top that filters at once (`comboAll`).
 - Choices for a value start with "automatic" and "none" where both make sense.

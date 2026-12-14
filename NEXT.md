@@ -1,5 +1,15 @@
 # NEXT – roadmap
 
+## Shared design (decision 2026-12-14)
+**Status:** menu built in 1.1.0 (4 areas + gear, tabs top/bottom, accent line, Experts → Settings/Advanced). Still open: accent choice Normal/Neon/Aurora, "Motion: Full · Calm · Off", shared header with max. 2 icon buttons. Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
+- Shared app header (logo, name, 1 status line, max. 2 icon buttons) with a 3 px accent line below.
+- Accents: Normal (HA blue) · Neon (default: violet, magenta, orange, turquoise) · Aurora. Accent only for the line, data and celebrations – never buttons, text or surfaces.
+- Base = HA variables (`--ds-*`); Dark is the default without an HA theme.
+- Motion: feedback 150 ms, transition 250 ms, celebration max. 1.5 s. Setting "Motion: Full · Calm · Off".
+- Tabs on top from 871 px, at the bottom up to 870 px, no own sidebar.
+- Density "Normal". Navigation: Home · Map · People · Security + ⚙ instead of the own sidebar (Location → People, Habits → Home, Experts → Settings/Advanced).
+- Neon accent = the existing `--n-*` palette (violet, magenta, orange, turquoise).
+
 ## 1 · Status
 - **0.2.0** – released and running (rules, per-sensor trust, dashboard, timeline).
 - **0.3.0** – built and tested, **not released yet** (simple patterns, calendar keywords).

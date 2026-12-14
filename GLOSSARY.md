@@ -36,9 +36,12 @@ Alle Texte (App, DOCS, README, Changelog) nutzen diese Wörter und keine Synonym
 | A marked place on the map (sofa, bed) | spot | Platz | zone / Zone (for a spot) |
 | The outside walls of the house on the map | outer wall | Aussenwand | hull / Hülle |
 | What Bifrost learns as normal | routines | Gewohnheiten | patterns / Muster (only in "Muster im Detail") |
-| Technical pages | Experts | Experten | advanced mode |
+| Technical pages | Advanced | Erweitert | Experts / Experten (before 1.1) |
 
-**Menu (0.38):** Zuhause (Jetzt, Heute) · Karte (Live, Bearbeiten) · Personen (Personen, Wege) · Ortung (Gateways, Messpunkte, Geräte in der Nähe) · Gewohnheiten (Unser Alltag, Abläufe) · Sicherheit (Ereignisse, Rückfragen, Alarmanlage) · Einstellungen (Sensoren, Mitteilungen, Haus & Haustiere, Tipps, Sichern & Sprache) · Experten (Genauigkeit, Lernen, Muster im Detail, Ortung fein, Rohdaten).
+**Menu (1.1):** Zuhause (Jetzt, Heute, Kommen & Gehen, Abläufe) · Karte (Live, Bearbeiten) · Personen (Personen, Gateways, Messpunkte, Geräte in der Nähe) · Sicherheit (Ereignisse, Rückfragen, Alarmanlage) · ⚙ Einstellungen (Sensoren, Mitteilungen, Haus & Haustiere, Tipps, Sichern & Sprache) → Erweitert (Genauigkeit, Lernen, Unser Alltag, Kalender, Muster im Detail, Ortung fein, Rohdaten).
+English: Home (Now, Today, Coming & going, Sequences) · Map (Live, Edit) · People (People, Gateways, Measuring points, Devices nearby) · Safety (Events, Questions for you, Alarm system) · ⚙ Settings (Sensors, Messages, House & pets, Tips, Backup & language) → Advanced (Accuracy, Learning, Our everyday life, Calendar, Patterns in detail, Locating fine-tuning, Raw data).
+
+**Menu (0.38, replaced):** Zuhause (Jetzt, Heute) · Karte (Live, Bearbeiten) · Personen (Personen, Wege) · Ortung (Gateways, Messpunkte, Geräte in der Nähe) · Gewohnheiten (Unser Alltag, Abläufe) · Sicherheit (Ereignisse, Rückfragen, Alarmanlage) · Einstellungen (Sensoren, Mitteilungen, Haus & Haustiere, Tipps, Sichern & Sprache) · Experten (Genauigkeit, Lernen, Muster im Detail, Ortung fein, Rohdaten).
 English: Home (Now, Today) · Map (Live, Edit) · People (People, Paths) · Locating (Receivers, Measuring points, Devices nearby) · Routines (Our everyday life, Sequences) · Safety (Events, Questions for you, Alarm system) · Settings (Sensors, Messages, House & pets, Tips, Backup & language) · Experts (Accuracy, Learning, Patterns in detail, Locating fine-tuning, Raw data).
 
 ## Writing rules (ASD-STE100, simplified)
