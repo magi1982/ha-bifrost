@@ -236,7 +236,13 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 
 # --- 0.27.1: Bifrost's own entities -------------------------------------------------------------
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "bifrost_bridge/entities", vol.Optional("entities"): list, vol.Optional("remove"): list})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "bifrost_bridge/entities",
+        vol.Optional("entities"): vol.All(list, vol.Length(max=ents.MAX_ROWS)),
+        vol.Optional("remove"): vol.All(list, vol.Length(max=ents.MAX_ROWS)),
+    }
+)
 @callback
 def ws_entities(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The Bifrost app sends its entities (new values, new entities, entities to remove)."""
@@ -251,7 +257,13 @@ def ws_entities(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
 
 # --- 0.27: dashboard card ---------------------------------------------------------------------
 @websocket_api.require_admin
-@websocket_api.websocket_command({vol.Required("type"): "bifrost_bridge/card_publish", vol.Optional("map"): dict, vol.Optional("live"): dict})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "bifrost_bridge/card_publish",
+        vol.Optional("map"): vol.All(dict, vol.Length(max=card.MAX_KEYS)),
+        vol.Optional("live"): vol.All(dict, vol.Length(max=card.MAX_KEYS)),
+    }
+)
 @callback
 def ws_card_publish(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The Bifrost app sends the map and/or the live dots; every open card gets them at once."""
