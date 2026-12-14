@@ -1,7 +1,7 @@
 # NEXT – roadmap
 
 ## Shared design (decision 2026-12-14)
-**Status:** decided, not built – waits for "mach es". Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
+**Status:** menu built in 1.1.0 (4 areas + gear, tabs top/bottom, accent line, Experts → Settings/Advanced). Still open: accent choice Normal/Neon/Aurora, "Motion: Full · Calm · Off", shared header with max. 2 icon buttons. Details: magi1982/claude-agents → `wissen/UX/design-entscheide-2026-12.md`.
 - Shared app header (logo, name, 1 status line, max. 2 icon buttons) with a 3 px accent line below.
 - Accents: Normal (HA blue) · Neon (default: violet, magenta, orange, turquoise) · Aurora. Accent only for the line, data and celebrations – never buttons, text or surfaces.
 - Base = HA variables (`--ds-*`); Dark is the default without an HA theme.

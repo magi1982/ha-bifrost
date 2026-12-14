@@ -2,6 +2,16 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] – 2026-12-14
+
+### Changed
+- **Menu in the shared design of all apps:** four areas and a gear – Home · Map · People · Safety · ⚙ Settings. No own sidebar and no "More" sheet any more.
+- **Tabs on top from 871 px, at the bottom up to 870 px** (like Home Assistant).
+- **Locating moved to People** (Gateways, Measuring points, Devices nearby). **Habits moved to Home** (Coming & going, Sequences).
+- **Experts is now "Advanced"** and opens from the end of the Settings tabs; a back tab leads to Settings.
+- **Accent line:** a 3 px line in violet, magenta, orange and teal under the app bar.
+- Old links and bookmarks (`#loc/…`, `#recog/…`, `#house/ble`) still open the right page.
+
 ## [1.0.1] – 2026-12-14
 
 ### Security

@@ -16,7 +16,7 @@ def test_version_100_everywhere():
     cfg = re.search(r'^version: "([^"]+)"', (APP / "config.yaml").read_text(encoding="utf-8"), re.MULTILINE)[1]
     py = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     man = json.loads((CC / "manifest.json").read_text(encoding="utf-8"))["version"]
-    assert cfg == __version__ == py == man and __version__.startswith("1.0.")  # 1.0.1: patch releases
+    assert cfg == __version__ == py == man and __version__.startswith("1.")  # 1.0.1: patch releases, 1.1: menu
     assert f'VERSION = "{__version__}"' in (CC / "const.py").read_text(encoding="utf-8")
     assert f'const CARD_VERSION = "{__version__}"' in (CC / "frontend" / "bifrost-floor-card.js").read_text(encoding="utf-8")
     log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")

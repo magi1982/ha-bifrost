@@ -14,18 +14,18 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8780/"
 OUT = Path(sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp(prefix="bifrost-gui-"))
 OUT.mkdir(parents=True, exist_ok=True)
-# every area/sub-tab of the navigation (index.html NAV, 0.38)
+# every area/sub-tab of the navigation (index.html NAV, 1.1)
 TABS = [
     "home/now",
     "home/happening",
+    "home/rhythm",
+    "home/routines",
     "map/live",
     "map/config",
     "people/people",
-    "loc/rx",
-    "loc/signal",
-    "loc/near",
-    "recog/rhythm",
-    "recog/routines",
+    "people/rx",
+    "people/signal",
+    "people/near",
     "safety/incidents",
     "safety/questions",
     "safety/alarm",
@@ -42,7 +42,7 @@ TABS = [
     "xp/locfine",
     "xp/raw",
 ]
-CLICK_TABS = ("recog/routines", "xp/everyday", "people/people", "safety/incidents", "home/now", "home/happening", "loc/rx")
+CLICK_TABS = ("home/routines", "xp/everyday", "people/people", "safety/incidents", "home/now", "home/happening", "people/rx")
 GO = "v => go(v)"
 WHERE = "() => S.area + '/' + S.sub"
 
@@ -148,7 +148,7 @@ def run() -> int:
                 pg.wait_for_timeout(500)
                 res = pg.evaluate(OVERFLOW_JS)
                 marked = pg.evaluate("() => [document.querySelector('#tabs .active')?.dataset.area, document.querySelector('#subtabs .on')?.dataset.sub].join('/')")
-                if marked != tab:
+                if marked != tab.replace("xp/", "setup/", 1):  # 1.1: Advanced lights up the gear
                     problems.append({"where": f"nav-{tab}-{scheme}-{w}", "marked": marked})
                 tag = f"{tab.replace('/', '_')}-{scheme}-{w}"
                 if res["bad"] or res["page"] > 2:

@@ -14,6 +14,9 @@ Bifrost tells you whether anybody is home – with a confidence and the reasons.
 5. Assign your sensors to **areas** (and areas to **floors**) in Home Assistant – the **House** tab is built from them.
 6. Let Bifrost learn for a few days. It runs in **shadow mode** and does not trigger anything.
 
+### Menu (1.1)
+Four areas and a gear: **Home** (Now, Today, Coming & going, Sequences) · **Map** (Live, Edit) · **People** (People, Gateways, Measuring points, Devices nearby) · **Safety** (Events, Questions for you, Alarm system) · **⚙ Settings** (Sensors, Messages, House & pets, Tips, Backup & language). **Advanced** (Accuracy, Learning, Our everyday life, Calendar, Patterns in detail, Locating fine-tuning, Raw data) opens from the end of the Settings tabs. From 871 px the tabs are at the top, up to 870 px at the bottom. Old links (for example `#loc/rx`) still open the right page.
+
 ### Navigation (0.15)
 Six areas at the top, each with its sub-tabs as a row of pills below. Bifrost remembers the last sub-tab per area, and every sub-tab has its own address (e.g. `#house/signal`), so a link can open it directly.
 - **Overview** – *Now* · *Heimdall* (“May the house be empty?”, guest mode) · *Bifrost* (what Bifrost is processing, learning).
@@ -495,6 +498,9 @@ The bridge reads Bluetooth only. It carries Bifrost's own entities and adds `bin
 4. **Setup** – Handys und Kalender mit **Gehört zu** zuordnen; Code-/NFC-/„letzter Benutzer“-Entitäten die Kategorie **Zutritt** geben und die gemeldeten Benutzer zuordnen. Die Karte **Was Bifrost bei dir sieht** zeigt, welche Arten von Signalen gefunden wurden und was damit möglich wird.
 5. Sensoren in Home Assistant **Bereichen** zuweisen (und Bereiche **Stockwerken**) – daraus entsteht der Tab **Haus**.
 6. Bifrost ein paar Tage lernen lassen. Es läuft im **Schattenmodus** und löst nichts aus.
+
+### Menü (1.1)
+Vier Bereiche und ein Zahnrad: **Zuhause** (Jetzt, Heute, Kommen & Gehen, Abläufe) · **Karte** (Live, Bearbeiten) · **Personen** (Personen, Gateways, Messpunkte, Geräte in der Nähe) · **Sicherheit** (Ereignisse, Rückfragen, Alarmanlage) · **⚙ Einstellungen** (Sensoren, Mitteilungen, Haus & Haustiere, Tipps, Sichern & Sprache). **Erweitert** (Genauigkeit, Lernen, Unser Alltag, Kalender, Muster im Detail, Ortung fein, Rohdaten) öffnest du am Ende der Reiter in den Einstellungen. Ab 871 px stehen die Reiter oben, bis 870 px unten. Alte Links (zum Beispiel `#loc/rx`) öffnen weiter die richtige Seite.
 
 ### Navigation (0.15)
 Oben sechs Bereiche, darunter jeweils die Unterreiter als Pillen-Reihe. Bifrost merkt sich pro Bereich den zuletzt geöffneten Unterreiter, und jeder Unterreiter hat eine eigene Adresse (z. B. `#house/signal`), damit ein Link ihn direkt öffnen kann.

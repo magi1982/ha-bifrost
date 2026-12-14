@@ -776,6 +776,30 @@ body.hmfs-on #tabs,body.hmfs-on .moresheet{display:none!important}
   .appbar .bar-top h1{margin-right:6px}
   #tabs.tabs{top:56px;padding-top:12px}
 }
+/* ---------- 1.1: shared design – 4 tabs + gear, no own sidebar; tabs on top from 871 px, bottom bar up to 870 px; 3 px accent line ---------- */
+@media(min-width:700px){body{padding-left:0}}
+@media(max-width:699.98px){.appbar .bar-top{position:relative}}
+.appbar .bar-top::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,var(--n-violet),var(--n-mag),var(--n-orange),var(--n-teal));pointer-events:none}
+#tabs .navsep,#tabs.tabs button[data-more],.moresheet{display:none!important}
+.subtabs .xpgo{margin-left:auto;display:inline-flex;align-items:center;gap:6px}.subtabs .xpgo .ic{width:16px;height:16px}
+.subtabs .xpback{color:var(--pri)!important}
+@media(min-width:871px){
+  #tabs.tabs{position:static;flex-direction:row;width:auto;max-width:1150px;margin:0 auto;padding:10px 10px 0;gap:4px;background:none;border:0;overflow-x:auto;overflow-y:hidden;z-index:auto}
+  #tabs.tabs button[data-area]{width:auto;min-height:44px;padding:0 14px;font-size:14px;gap:8px;border-radius:0;border-bottom:2px solid transparent;flex:none}
+  #tabs.tabs button[data-area].active{background:none;border-bottom-color:var(--pri)}
+  #tabs.tabs button.gear{margin-left:auto;padding:0 10px}
+  #tabs.tabs button.gear>span:not(.badge){display:none}
+  body.hwide #tabs.tabs{max-width:1600px}
+}
+@media(max-width:870px){
+  main{padding-bottom:84px}
+  #tabs.tabs{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;flex-direction:row;max-width:none;margin:0;padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:0;background:var(--card);border:0;border-top:1px solid var(--div);z-index:12;overflow:visible}
+  #tabs.tabs button[data-area]{flex:1 1 0;min-width:0;width:auto;min-height:0;flex-direction:column;gap:2px;font-size:12px;padding:6px 2px;border-radius:10px;position:relative}
+  #tabs.tabs button[data-area]>span:not(.badge){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tabs.tabs button[data-area].active{background:none}
+  #tabs .badge{position:absolute;top:2px;right:calc(50% - 22px);margin:0}
+}
+@media(prefers-reduced-motion:reduce){#tabs.tabs button,.subtabs button{transition:none}}
 body.hwide .ptitle{max-width:1600px}
 .ptitle{padding-left:14px;padding-right:14px}
 /* building blocks of the card settings */
@@ -3302,9 +3326,9 @@ function visitBanner(v){if(!v||!v.holiday)return "";var hm=function(x){return x?
   return '<div class="banner" style="border-left:4px solid var(--n-violet)">🧳 '+esc(txt)+'</div>';}
 /* 0.27.4: the one link to the bridge (Bluetooth, maps, entities) is down – say it on the Status tab */
 function linkBanner(l){if(!l||l.state!=="disconnected")return "";
-  return '<div class="banner warn brbanner">'+esc(t("br_link_down"))+(l.retry_in!=null?' '+esc(fmtK("br_link_retry",{s:l.retry_in})):"")+' <a href="#loc/rx" class="brgo">'+t("br_go")+'</a></div>';}
+  return '<div class="banner warn brbanner">'+esc(t("br_link_down"))+(l.retry_in!=null?' '+esc(fmtK("br_link_retry",{s:l.retry_in})):"")+' <a href="#people/rx" class="brgo">'+t("br_go")+'</a></div>';}
 function bridgeBanner(state){if(!state||state==="ok"||state==="unknown")return "";
-  return '<div class="banner warn brbanner">'+esc(t("br_banner"))+' <a href="#loc/rx" class="brgo">'+t("br_go")+'</a></div>';}
+  return '<div class="banner warn brbanner">'+esc(t("br_banner"))+' <a href="#people/rx" class="brgo">'+t("br_go")+'</a></div>';}
 /* 0.25.1: what the bridge delivered – shows at once where values get lost */
 function bridgeDiag(b){var m=b.stream||{},st=b.status||{};if(!m.msgs&&!st.error&&!st.pos_error)return "";
   return '<div class="meta brdiag">'+esc(fmtK("br_diag",{m:m.msgs||0,r:m.rows||0,k:m.kept||0,s:m.ago!=null?m.ago:"–",a:m.age!=null?m.age:"–",n:st.reconnects||0}))+
@@ -4267,32 +4291,30 @@ Object.assign(TX.en,{hm_as_out:"Show as zone on the map",hm_as_out_short:"outsid
 Object.assign(TX.de,{hm_stretch:"Zeichnung mitskalieren"});Object.assign(TX.en,{hm_stretch:"Stretch the drawing along"});
 Object.assign(TX.de,{hm_size:"Grösse fein einstellen",hm_size_hint:"100 % = so breit wie die Karte dieses Stockwerks; das Bild wächst und schrumpft um seine Mitte."});
 Object.assign(TX.en,{hm_size:"Fine size",hm_size_hint:"100 % = as wide as this floor's map; the picture grows and shrinks around its centre."});
-Object.assign(TX.de,{nav_home:"Zuhause",nav_map:"Karte",nav_people:"Personen",nav_loc:"Ortung",nav_recog:"Gewohnheiten",nav_safety:"Sicherheit",nav_setup:"Einstellungen",nav_xp:"Experten",
+Object.assign(TX.de,{nav_home:"Zuhause",nav_map:"Karte",nav_people:"Personen",nav_safety:"Sicherheit",nav_setup:"Einstellungen",nav_xp:"Erweitert",
   sub_now:"Jetzt",sub_happening:"Heute",sub_live:"Live",sub_config:"Bearbeiten",sub_people:"Personen",sub_moves:"Wege",sub_rx:"Gateways",sub_signal:"Messpunkte",sub_near:"Geräte in der Nähe",
 sp_dead:"seit {d} Tagen keine Aktivität",sp_chatty:"{n}× pro Tag (üblich {ty}×) – flattert",sp_never_home:"in {d} Tagen nie daheim",sp_stuck:"seit {m} min an (sonst höchstens {u} min)",sp_gaps:"{n}× nicht erreichbar in {d} Tagen, {m} min insgesamt",inc_more_q:"{n} weitere Rückfragen",pf_adult:"Erwachsen",pf_adult_hint:"Sind alle Erwachsenen weg und ist trotzdem jemand daheim, meldet binary_sensor.bifrost_kids_alone „an“.",oen_kids_alone:"Kinder ohne Erwachsene daheim",rh_ent:"Als Entität in Home Assistant",rh_title:"Kommen & Gehen",rh_hint:"Jeder Durchgang durch einen Eingang – mit Richtung, Person und Uhrzeit. Was sich an mehreren Tagen zur gleichen Zeit wiederholt, wird ein Rhythmus. Jeden Rhythmus kannst du als Entität in Home Assistant nutzen.",rh_none:"Noch kein Rhythmus – Bifrost hat {d} Tage Durchgänge. Ein Rhythmus braucht mindestens 3 Tage mit 4 gleichen Durchgängen.",rh_in:"rein",rh_out:"raus",rh_read:"So lesen: Punkt = typische Zeit, dicker Balken = die mittlere Hälfte der Tage, dünne Linie = frühestens bis spätestens.",rh_meta:"meist {f}–{t} · an {n} Tagen ({s}×) · {p} % der möglichen Tage",rh_who:"Wer",rh_named:"{p} % mit Namen (Handy erkannt)",rh_nowho:"Ohne Namen – kein Handy hat sich dazu passend an- oder abgemeldet.",rh_ent_hint:"An, solange der Rhythmus jetzt erwartet wird und heute noch nicht passiert ist. Attribute: done, late, window, who.",rh_last:"Letzte Durchgänge ({n})",rh_unsure:"Tür benutzt",rh_doors:"Türen im Detail",rh_doors_hint:"Wie Bifrost jede Öffnung einordnet. Die Richtung kommt aus der Reihenfolge der Melder an der Tür – nicht daraus, ob noch jemand im Haus ist.",rh_door_row:"{o} Öffnungen · {i} rein · {u} raus · {s} von innen · {q} unklar",rh_access:"mit Zutritt (NFC/Code)",rh_not_doors:"Keine Türen (Klingel, Zutritt, Statuslampe)",rh_noise:"Störimpulse ausgefiltert: {n}",rh_noise_hint:"Kurze Bewegung ohne einen zweiten Melder in der Nähe – Mäuse, Ratten, Insekten, Luftzug. Sie zählen nie als Person, nie für Abläufe.",sub_rhythm:"Kommen & Gehen",
   sub_everyday:"Unser Alltag",sub_routines:"Abläufe",sub_incidents:"Ereignisse",sub_questions:"Rückfragen",sub_alarm:"Alarmanlage",
   sub_sens:"Sensoren",sub_msg:"Mitteilungen",sub_house:"Haus & Haustiere",sub_tips:"Tipps",sub_bak:"Sichern & Sprache",
   sub_balance:"Genauigkeit",sub_learn:"Lernen",sub_detect:"Muster im Detail",sub_locfine:"Ortung fein",sub_raw:"Rohdaten",sub_empty:"Hier gibt es gerade nichts zu sehen.",
   rx_title:"Gateways",rx_hint:"Geräte, die Bluetooth hören (Shelly, ESPHome …). Nur Gateways auf der Karte helfen der Ortung. Grün = wird genutzt, orange = nicht auf der Karte, rot = still, grau = kein Bluetooth.",rx_more:"Wo hilft ein weiteres Gateway?",loc_fine_title:"Ortung fein einstellen"});
-Object.assign(TX.en,{nav_home:"Home",nav_map:"Map",nav_people:"People",nav_loc:"Locating",nav_recog:"Routines",nav_safety:"Safety",nav_setup:"Settings",nav_xp:"Experts",
+Object.assign(TX.en,{nav_home:"Home",nav_map:"Map",nav_people:"People",nav_safety:"Safety",nav_setup:"Settings",nav_xp:"Advanced",
   sub_now:"Now",sub_happening:"Today",sub_live:"Live",sub_config:"Edit",sub_people:"People",sub_moves:"Paths",sub_rx:"Gateways",sub_signal:"Measuring points",sub_near:"Devices nearby",
 sp_dead:"no activity for {d} days",sp_chatty:"{n}× per day (usually {ty}×) – flapping",sp_never_home:"never home in {d} days",sp_stuck:"on for {m} min (usually at most {u} min)",sp_gaps:"{n}× unavailable in {d} days, {m} min in total",inc_more_q:"{n} more questions",pf_adult:"Adult",pf_adult_hint:"When every adult is away and somebody is still home, binary_sensor.bifrost_kids_alone turns on.",oen_kids_alone:"Kids home without adults",rh_ent:"As an entity in Home Assistant",rh_title:"Coming & going",rh_hint:"Every passage through an entrance – with direction, person and time. What repeats at the same time on several days becomes a rhythm. Every rhythm can become an entity in Home Assistant.",rh_none:"No rhythm yet – Bifrost has {d} days of passages. A rhythm needs 4 alike passages on at least 3 days.",rh_in:"in",rh_out:"out",rh_read:"How to read: dot = typical time, thick bar = the middle half of the days, thin line = earliest to latest.",rh_meta:"mostly {f}–{t} · on {n} days ({s}×) · {p} % of the possible days",rh_who:"Who",rh_named:"{p} % with a name (phone seen)",rh_nowho:"No name – no phone came or left at a matching time.",rh_ent_hint:"On while the rhythm is expected now and has not happened yet today. Attributes: done, late, window, who.",rh_last:"Last passages ({n})",rh_unsure:"door used",rh_doors:"Doors in detail",rh_doors_hint:"How Bifrost classifies every opening. The direction comes from the order of the sensors at the door – not from whether somebody else is still inside.",rh_door_row:"{o} openings · {i} in · {u} out · {s} from inside · {q} unclear",rh_access:"with access (NFC/code)",rh_not_doors:"Not doors (bell, access, status lamp)",rh_noise:"Noise pulses filtered: {n}",rh_noise_hint:"Short motion without a second sensor nearby – mice, rats, insects, a draft. Never a person, never a step of a routine.",sub_rhythm:"Coming & going",
   sub_everyday:"Our everyday life",sub_routines:"Sequences",sub_incidents:"Events",sub_questions:"Questions for you",sub_alarm:"Alarm system",
   sub_sens:"Sensors",sub_msg:"Messages",sub_house:"House & pets",sub_tips:"Tips",sub_bak:"Backup & language",
   sub_balance:"Accuracy",sub_learn:"Learning",sub_detect:"Patterns in detail",sub_locfine:"Locating fine-tuning",sub_raw:"Raw data",sub_empty:"Nothing to see here right now.",
   rx_title:"Gateways",rx_hint:"Devices that hear Bluetooth (Shelly, ESPHome …). Only gateways on the map help locating. Green = used, orange = not on the map, red = silent, grey = no Bluetooth.",rx_more:"Where does one more gateway help?",loc_fine_title:"Fine-tune locating"});
-/* 0.38 (maintainer): 7 areas that each answer one question, plus Experts at the end. [area, colour, [[sub, view]]] */
-var NAV=[["home","--n-cyan",[["now","status"],["happening","house"]]],
+/* 1.1 (shared design 2026-12-14): 4 areas + Settings (gear). Locating → People, Habits → Home, Experts → Settings → Advanced. [area, colour, [[sub, view]]] */
+var NAV=[["home","--n-cyan",[["now","status"],["happening","house"],["rhythm","recog"],["routines","recog"]]],
   ["map","--n-violet",[["live","house"],["config","house"]]],
-  ["people","--n-teal",[["people","people"]]],
-  ["loc","--n-blue",[["rx","house"],["signal","house"],["near","house"]]],
-  ["recog","--n-lime",[["rhythm","recog"],["routines","recog"]]],
+  ["people","--n-teal",[["people","people"],["rx","house"],["signal","house"],["near","house"]]],
   ["safety","--n-red",[["incidents","dev"],["questions","questions"],["alarm","setup"]]],
   ["setup","--sec",[["sens","setup"],["msg","setup"],["house","setup"],["tips","setup"],["bak","setup"]]],
   ["xp","--n-orange",[["balance","balance"],["learn","status"],["everyday","recog"],["cal","recog"],["detect","recog"],["locfine","house"],["raw","setup"]]]];
 /* old links and bookmarks (before 0.38) still land on the right page */
-var LEGACY={dev:["safety","incidents"],questions:["safety","questions"],balance:["xp","balance"],status:["home","now"],house:["map","live"]};
-var LEGACY_SUB={"status/heimdall":["home","now"],"status/bifrost":["xp","learn"],"house/config":["map","config"],"house/signal":["loc","signal"],"house/ble":["loc","rx"],"house/happening":["home","happening"],
+var LEGACY={dev:["safety","incidents"],questions:["safety","questions"],balance:["xp","balance"],status:["home","now"],house:["map","live"],loc:["people","rx"],recog:["home","rhythm"]};
+var LEGACY_SUB={"status/heimdall":["home","now"],"status/bifrost":["xp","learn"],"house/config":["map","config"],"house/signal":["people","signal"],"house/ble":["people","rx"],"house/happening":["home","happening"],
   "recog/detectors":["xp","detect"],"safety/balance":["xp","balance"],"setup/signals":["setup","sens"],"setup/entities":["xp","raw"],"setup/notify":["setup","msg"],"setup/suggest":["setup","tips"],"setup/general":["setup","bak"],"people/moves":["people","people"],"recog/everyday":["xp","everyday"]};
 var NAVLAST={};try{NAVLAST=JSON.parse(localStorage.getItem("bifrost.nav")||"{}")||{};}catch(e){NAVLAST={};}
 S.nav=S.nav||"home";S.sub=S.sub||"now";
@@ -4383,27 +4405,27 @@ renderTabs=function(){var nav=document.getElementById("tabs"),q=S.status&&S.stat
   var on=sn.querySelector(".on");if(on&&on.scrollIntoView&&sn.scrollWidth>sn.clientWidth)sn.scrollLeft=Math.max(0,on.offsetLeft-sn.clientWidth/2+on.offsetWidth/2);};
 TX.de.nav_menu="Bereiche";TX.en.nav_menu="Areas";
 /* 0.40: clearer menu – icons, a page title with the question of the area, phones get a bottom bar with "More" */
-var NAV_IC={home:"home",map:"map",people:"people",loc:"pin",recog:"routine",safety:"shield",setup:"gear",xp:"flask"},NAV_MOB=["home","map","people","safety"];
+var NAV_IC={home:"home",map:"map",people:"people",safety:"shield",setup:"gear",xp:"flask"},NAV_TABS=["home","map","people","safety","setup"];
 ICON.pin='<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>';
 ICON.gear='<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>';
 ICON.flask='<path d="M9 3v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L15 9V3"/><path d="M8 3h8"/>';
-ICON.dots='<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';
+function navOn(a){return S.nav===a||(a==="setup"&&S.nav==="xp");}
 var _renderTabs38=renderTabs;
 renderTabs=function(){_renderTabs38();var nav=document.getElementById("tabs"),q=S.status&&S.status.guard&&S.status.guard.questions,nq=q?(q.question||0)+(q.suggestion||0):0;
-  nav.innerHTML=NAV.map(function(x){return (x[0]==="setup"?'<div class="navsep" role="separator"></div>':"")+'<button type="button" data-area="'+x[0]+'"'+(NAV_MOB.indexOf(x[0])<0?' class="nomob'+(S.nav===x[0]?' active" aria-current="page"':'"'):(S.nav===x[0]?' class="active" aria-current="page"':''))+'>'+ic(NAV_IC[x[0]])+'<span>'+esc(t("nav_"+x[0]))+'</span>'+(x[0]==="safety"&&nq?'<span class="badge">'+nq+'</span>':"")+'</button>';}).join("")+
-    '<button type="button" data-area="" data-more="1" aria-expanded="'+(!!V4.navMore)+'"'+(NAV_MOB.indexOf(S.nav)<0?' class="active"':'')+'>'+ic("dots")+'<span>'+esc(t("nav_more"))+'</span></button>';
-  nav.querySelectorAll("button[data-area]").forEach(function(b){b.onclick=function(){if(b.dataset.more){V4.navMore=!V4.navMore;renderTabs();return;}V4.navMore=false;go(b.dataset.area);};});
-  var ms=document.getElementById("moreSheet");if(ms)ms.remove();
-  if(V4.navMore){ms=document.createElement("div");ms.id="moreSheet";ms.className="moresheet";ms.setAttribute("role","menu");
-    ms.innerHTML=NAV.filter(function(x){return NAV_MOB.indexOf(x[0])<0;}).map(function(x){return '<button type="button" role="menuitem" data-marea="'+x[0]+'"'+(S.nav===x[0]?' class="active"':'')+'>'+ic(NAV_IC[x[0]])+esc(t("nav_"+x[0]))+'</button>';}).join("");
-    document.body.appendChild(ms);ms.querySelectorAll("[data-marea]").forEach(function(b){b.onclick=function(){V4.navMore=false;go(b.dataset.marea);};});}
+  nav.innerHTML=NAV.filter(function(x){return NAV_TABS.indexOf(x[0])>=0;}).map(function(x){var on=navOn(x[0]),g=x[0]==="setup",cl=(g?"gear":"")+(on?(g?" ":"")+"active":"");
+    return '<button type="button" data-area="'+x[0]+'"'+(cl?' class="'+cl+'"':'')+(on?' aria-current="page"':'')+(g?' title="'+esc(t("nav_setup"))+'"':'')+'>'+ic(NAV_IC[x[0]])+'<span>'+esc(t("nav_"+x[0]))+'</span>'+(x[0]==="safety"&&nq?'<span class="badge">'+nq+'</span>':"")+'</button>';}).join("");
+  nav.querySelectorAll("button[data-area]").forEach(function(b){b.onclick=function(){go(b.dataset.area);};});
   var A=navArea(S.nav)||NAV[0],sn=document.getElementById("subtabs"),pt=document.getElementById("ptitle");
   if(sn&&!pt){pt=document.createElement("div");pt.id="ptitle";pt.className="ptitle";sn.parentNode.insertBefore(pt,sn);}
   if(pt)pt.innerHTML='<b>'+esc(t("nav_"+A[0]))+'</b><small>'+esc(t("navq_"+A[0]))+'</small>';
-  if(sn)sn.hidden=A[2].length<2;};
-document.addEventListener("click",function(e){if(V4.navMore&&!e.target.closest("#moreSheet")&&!e.target.closest("[data-more]")){V4.navMore=false;renderTabs();}});
-Object.assign(TX.de,{nav_more:"Mehr",navq_home:"Ist jemand da?",navq_map:"Wo ist was im Haus?",navq_people:"Wer ist wo?",navq_loc:"Wie gut findet Bifrost Geräte?",navq_recog:"Was ist bei uns normal?",navq_safety:"Ist alles in Ordnung?",navq_setup:"Was nutzt Bifrost?",navq_xp:"Wie rechnet Bifrost?"});
-Object.assign(TX.en,{nav_more:"More",navq_home:"Is anyone home?",navq_map:"Where is what in the house?",navq_people:"Who is where?",navq_loc:"How well does Bifrost find devices?",navq_recog:"What is normal for us?",navq_safety:"Is everything all right?",navq_setup:"What does Bifrost use?",navq_xp:"How does Bifrost calculate?"});
+  if(sn){
+    if(A[0]==="setup")sn.insertAdjacentHTML("beforeend",'<button type="button" data-xp="1" class="xpgo">'+ic("flask")+esc(t("nav_xp"))+'</button>');
+    if(A[0]==="xp")sn.insertAdjacentHTML("afterbegin",'<button type="button" data-back="1" class="xpback">‹ '+esc(t("nav_setup"))+'</button>');
+    sn.querySelectorAll("[data-xp]").forEach(function(b){b.onclick=function(){go("xp");};});
+    sn.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){go("setup");};});
+    sn.hidden=A[2].length<2;}};
+Object.assign(TX.de,{nav_more:"Mehr",navq_home:"Ist jemand da? Was ist bei uns normal?",navq_map:"Wo ist was im Haus?",navq_people:"Wer ist wo? Wie gut findet Bifrost Geräte?",navq_safety:"Ist alles in Ordnung?",navq_setup:"Was nutzt Bifrost?",navq_xp:"Wie rechnet Bifrost? Für Fortgeschrittene."});
+Object.assign(TX.en,{nav_more:"More",navq_home:"Is anyone home? What is normal for us?",navq_map:"Where is what in the house?",navq_people:"Who is where? How well does Bifrost find devices?",navq_safety:"Is everything all right?",navq_setup:"What does Bifrost use?",navq_xp:"How does Bifrost calculate? For advanced users."});
 function applySub(){var m=document.getElementById("main");if(!m)return;var cur=null,shown=0,sub=S.sub;
   function walk(el){Array.prototype.slice.call(el.children).forEach(function(c){
     if(c.classList.contains("subm")){cur=c.dataset.sub.split(" ");return;}
@@ -4415,7 +4437,7 @@ function applySub(){var m=document.getElementById("main");if(!m)return;var cur=n
 var _render3=render;
 render=function(){_render3();applySub();if(S.view==="house")hmAnimate();
   /* the oldest render step resets .active on #tabs for status/setup – set the area again */
-  document.querySelectorAll("#tabs [data-area]").forEach(function(x){x.classList.toggle("active",x.dataset.more?(window.NAV_MOB||[]).indexOf(S.nav)<0:x.dataset.area===S.nav);});};
+  document.querySelectorAll("#tabs [data-area]").forEach(function(x){x.classList.toggle("active",navOn(x.dataset.area));});};
 ICON.grid='<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>';
 /* ---------- 0.25.5 / 0.27: bigger maps, grid, full screen, finer editor grid, door type, floor position, open walls ---------- */
 Object.assign(TX.de,{fsw_go:"Zu {f} wechseln",fsw_others:"Andere Stockwerke",fsw_aria:"Live-Karte {f}. Pfeil hoch oder runter wechselt das Stockwerk.",hm_grid:"Raster",hm_side:"Stockwerke nebeneinander",hm_full:"Vollbild",hmfs_prev:"Stockwerk davor",hmfs_next:"Nächstes Stockwerk",hmfs_close:"Vollbild schliessen",hmfs_now:"Jetzt",hmfs_min:"vor {n} min",hmfs_hint:"Wische oder tippe auf die Pfeile für ein anderes Stockwerk.",
@@ -5027,7 +5049,7 @@ function lf48Card(){var b=V4.ble;if(!b||!b.locating)return "";var L=b.locating,e
   else h+='<div class="meta">'+esc(t("lf48_hit_none"))+'</div>';
   h+=u48Sect(t("lf48_todo"))+'<div class="lgroup">'+
     u48Row(GW48_ICON,unpl?"var(--alert)":"var(--radio)",t("lf48_t_place"),esc(unpl?fmtK("lf48_t_place_d",{n:unpl}):t("lf48_t_place_ok")),unpl?btn(t("lf48_go"),'data-go="map/config"','sm'):u48Yn("y","✓"))+
-    u48Row(ic("pin"),"var(--radio)",t("lf48_t_points"),esc(t("lf48_t_points_d")),btn(t("lf48_go"),'data-go="loc/signal"','sm'))+
+    u48Row(ic("pin"),"var(--radio)",t("lf48_t_points"),esc(t("lf48_t_points_d")),btn(t("lf48_go"),'data-go="people/signal"','sm'))+
     u48Row(ic("map"),"var(--radio)",t("lf48_t_mini"),esc(t("lf48_t_mini_d")),btn(t(V4.mini?"loc_mini_again":"loc_mini"),'id="locMini"','sm'))+'</div>'+
     (V4.miniLoading?'<div class="meta">'+t("loc_mini_wait")+'</div>':"")+miniMap(V4.mini);
   h+=u48Sect(t("lf48_learn"))+'<div class="meta">'+esc(t("lf48_learn_t"))+'</div>'+(L.loss?'<div class="meta">'+esc(fmtK(L.loss_learned?"loc_loss_learned":"loc_loss_fixed",{c:f1(L.loss.ceiling),w:f1(L.loss.wall),n:(L.loss_learned||{}).n||0,m:L.anchor_points||0}))+'</div>':"");

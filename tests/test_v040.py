@@ -98,8 +98,7 @@ def test_app_css_and_editor():
 
 
 def test_clearer_menu():
-    assert 'NAV_MOB=["home","map","people","safety"]' in HTML
-    assert 'data-more="1"' in HTML and "moresheet" in HTML
+    assert 'NAV_TABS=["home","map","people","safety","setup"]' in HTML  # 1.1: no "More" any more
     assert "ptitle" in HTML
     for k in ("nav_more", "navq_home", "navq_map", "navq_setup"):
         assert HTML.count(k + ":") == 2, k

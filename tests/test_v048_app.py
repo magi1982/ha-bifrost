@@ -70,7 +70,7 @@ def test_ways_are_gone():
         s = (APP / f).read_text(encoding="utf-8")
         assert "self.ble.moves" not in s and "ble_moves" not in s, f
     assert "self.moves" not in (APP / "blehub.py").read_text(encoding="utf-8")
-    assert '["people","--n-teal",[["people","people"]]],' in HTML  # the sub-page "Ways" is gone
+    assert '["people","--n-teal",[["people","people"],["rx","house"]' in HTML and '["moves",' not in HTML  # the sub-page "Ways" is gone (1.1: Locating joined People)
     assert '"people/moves":["people","people"]' in HTML  # old links still land on People
 
 

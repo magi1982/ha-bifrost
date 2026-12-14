@@ -1,6 +1,7 @@
 """The navigation table in index.html: every area and sub-tab has a German and an English label.
 
-0.38 (maintainer): 7 areas that each answer one question, plus Experts at the end."""
+0.38 (maintainer): 7 areas that each answer one question, plus Experts at the end.
+1.1 (shared design): 4 areas + Settings (gear); Experts became Settings → Advanced."""
 
 import re
 from pathlib import Path
@@ -23,7 +24,7 @@ def _labels(lang):
 
 def test_areas_with_sub_tabs():
     nav = _nav()
-    assert [a for a, _ in nav] == ["home", "map", "people", "loc", "recog", "safety", "setup", "xp"]
+    assert [a for a, _ in nav] == ["home", "map", "people", "safety", "setup", "xp"]
     assert all(subs for _, subs in nav)
 
 
@@ -63,3 +64,21 @@ def test_saving_a_map_cuts_away_the_empty_margin():
     html = open(__import__("pathlib").Path(__file__).resolve().parent.parent / "bifrost/app/bifrost_app/static/index.html", encoding="utf-8").read()
     assert "function cropToContent()" in html and "var cropped=cropToContent();" in html
     assert "E.shift.dx=r1(E.shift.dx+dx)" in html  # calibration points move along with the crop
+
+
+def test_old_area_links_still_work():
+    """1.1: bookmarks to the removed areas land on their new home."""
+    assert 'loc:["people","rx"],recog:["home","rhythm"]' in HTML
+    nav = dict(_nav())
+    assert [s for s, _ in nav["people"]] == ["people", "rx", "signal", "near"]
+    assert [s for s, _ in nav["home"]] == ["now", "happening", "rhythm", "routines"]
+
+
+def test_four_tabs_and_gear_no_sidebar():
+    """1.1: tabs on top from 871 px, bottom bar up to 870 px, no own sidebar, no "More" sheet, 3 px accent line."""
+    assert 'NAV_TABS=["home","map","people","safety","setup"]' in HTML
+    assert "@media(min-width:871px){" in HTML and "@media(max-width:870px){" in HTML
+    assert "@media(min-width:700px){body{padding-left:0}}" in HTML
+    assert 'data-xp="1"' in HTML and 'data-back="1"' in HTML  # Advanced is reached from Settings and back
+    assert "linear-gradient(90deg,var(--n-violet),var(--n-mag),var(--n-orange),var(--n-teal))" in HTML
+    assert "V4.navMore" not in HTML
