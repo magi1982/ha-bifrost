@@ -8,7 +8,7 @@
 
 const CARD_TAG = "bifrost-floor-card";
 const IDLE_MS = 5000, PROBE_DT = 0.53; /* 0.50: calm map – no frames; check every 5 s */
-const CARD_VERSION = "1.1.0";
+const CARD_VERSION = "1.1.1";
 const STALE_MS = 2 * 60 * 1000;      /* live dots older than this are faded */
 
 /* ================= texts (every UI string lives here) ================= */
@@ -456,6 +456,7 @@ function cleanFloor(f) {
  if (!rooms.length) return null;
  return { name: str(f.name, 60) || "?", level: Number.isInteger(f.level) ? clamp(f.level, -20, 50) : null, rooms, stairs, fopen, marks, devices, open, strips, furniture, hide, align: { turn, dx: num(al.dx, -100, 200, 0), dy: num(al.dy, -100, 200, 0), sx: num(al.scale_x, 0.5, 2, num(al.scale, 0.5, 2, 1)), sy: num(al.scale_y, 0.5, 2, num(al.scale, 0.5, 2, 1)) }, outside_only: f.outside_only === true, iwalls, sinfo, height: num(f.height_m, 1.8, 8, 2.5) };
 }
+const WEATHER_KEYS = ["weather", "lux", "radiation", "pv", "rain", "hail", "wind", "temp"];
 const COLOR_KEYS = ["walls", "floors", "doors", "windows", "outside", "furniture", "stairs", "glow", "motion", "people", "pergola"];
 function cleanMap(m) {
  if (!m || typeof m !== "object" || !Array.isArray(m.floors)) return null;
@@ -467,7 +468,13 @@ function cleanMap(m) {
  cols.shadow = own(SHADOW_K, cm.shadow) ? cm.shadow : "off";
  cols.icon_style = ICON_STYLES.includes(cm.icon_style) ? cm.icon_style : "auto"; /* 0.44 */
  cols.map_style = styleOf(cm.map_style) || "standard"; /* 0.48 */
- return { protection: validEid(m.protection), floors, ts: Date.parse(str(m.ts, 40)) || 0, colors: cols };
+ const out = { protection: validEid(m.protection), floors, ts: Date.parse(str(m.ts, 40)) || 0, colors: cols };
+ if (m.lang === "de" || m.lang === "en") out.lang = m.lang; /* 0.48: the language of the app */
+ if (m.weather && typeof m.weather === "object") { /* 0.36.4: weather and outdoor light entities the user picked */
+  const w = {}; WEATHER_KEYS.forEach(n => { const e = validEid(m.weather[n]); if (e) w[n] = e; });
+  if (Object.keys(w).length) out.weather = w;
+ }
+ return out;
 }
 function cleanLive(l) {
  if (!l || typeof l !== "object") return null;
@@ -2751,7 +2758,7 @@ class BifrostFloorCard extends HTMLElement {
   const ents = h.entities || {}, devs = h.devices || {}, areas = h.areas || {}, byArea = new Map();
   for (const eid in ents) {
    const e = ents[eid]; if (!e || typeof e !== "object" || e.hidden || e.entity_category) continue;
-   if (!/^(light|binary_sensor|cover|media_player|sensor|vacuum|lock)\./.test(eid)) continue;
+   if (!/^(light|binary_sensor|cover|media_player|sensor|vacuum|lock|climate)\./.test(eid)) continue; /* climate: "Window open, heating on" */
    let a = e.area_id; if (!a && e.device_id && devs[e.device_id]) a = devs[e.device_id].area_id;
    if (!a) continue;
    let l = byArea.get(a); if (!l) { l = []; byArea.set(a, l); } if (l.length < 150) l.push(eid);

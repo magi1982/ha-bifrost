@@ -2,6 +2,18 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] – 2026-12-14
+
+### Fixed
+- **Bifrost Bridge: a disabled entity no longer stops the expiry check.** Before, one disabled Bifrost entity could keep the entities after it on their last value when the app stopped. Now every expired entity turns unavailable, as the README says.
+- **Dashboard card: language of the app.** The card follows the language of the app again.
+- **Dashboard card: weather and outdoor light.** The card uses the weather and outdoor light entities you picked in the app.
+- **Dashboard card: uncertainty.** The uncertainty ring and the "?" next to a person show on the card.
+- **Dashboard card: climate per area.** The card reads climate entities per area, so the hint "Window open, heating on" can show.
+
+### Tests
+- Test with a disabled entity in front of an expiring one. Tests for language, weather, uncertainty and climate in the card data.
+
 ## [1.1.0] – 2026-12-14
 
 ### Changed
