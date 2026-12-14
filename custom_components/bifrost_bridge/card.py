@@ -13,6 +13,7 @@ import re
 from typing import Any
 
 MAX_BYTES = 512 * 1024
+MAX_KEYS = 32  # top-level keys of map / live (the app sends fewer than 10)
 MAX_FLOORS = 8
 MAX_RECTS = 240
 MAX_MARKS = 120

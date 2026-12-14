@@ -2521,7 +2521,7 @@ var HM_GRID=0.25;
   function peMenu(hit,cx,cy){peMenuClose();E.sel=hit;redraw();var ent=hit.t==="d"||hit.t==="l",rect=["r","s","h","z","f","o"].indexOf(hit.t)>=0,it=[];
     if(rect)it.push(["dup","plus",t("pe_dup")]);if(hit.t==="f")it.push(["rot","routine",t("pe_rotate")]);if(hit.t==="d")it.push(["hide","eye",t("pe_hide_one")]);it.push(["del","trash",t("pe_cm_del")]);
     var mn=document.createElement("div");mn.className="pe-cmenu";mn.setAttribute("role","menu");
-    mn.innerHTML=it.map(function(x){return '<button type="button" role="menuitem" data-pecm="'+x[0]+'">'+ic(x[1])+' '+esc(x[2])+'</button>';}).join("")+(ent?'<div class="meta pe-cm-note">'+t("pe_dup_entity")+'</div>':"");
+    mn.innerHTML=it.map(function(x){return '<button type="button" role="menuitem" data-pecm="'+esc(x[0])+'">'+ic(x[1])+' '+esc(x[2])+'</button>';}).join("")+(ent?'<div class="meta pe-cm-note">'+t("pe_dup_entity")+'</div>':"");
     document.body.appendChild(mn);var w=mn.offsetWidth,hh=mn.offsetHeight;mn.style.left=Math.max(8,Math.min(cx,window.innerWidth-w-8))+"px";mn.style.top=Math.max(8,Math.min(cy,window.innerHeight-hh-8))+"px";
     var b0=mn.querySelector("button");if(b0)b0.focus();
     mn.onkeydown=function(ev){if(ev.key==="Escape"){peMenuClose();box.focus&&box.focus();}};
@@ -3637,8 +3637,8 @@ function edSection(){var e=V4.ed;if(!e)return "";var names=e.names||{},showH=V4.
   var hidden=(e.patterns||[]).filter(function(p){return p.hidden;}).length;
   ED_KINDS.forEach(function(k){var g=(e.patterns||[]).filter(function(p){return p.kind===k[0]&&(showH||!p.hidden);});if(!g.length)return;
     h+='<div class="card"><h3 style="color:'+k[2]+'">'+ic(k[1])+' '+t("ed_k_"+k[0])+' · '+g.length+'</h3><div class="hint">'+t("ed_kh_"+k[0])+'</div>'+g.map(function(p){var nmx=p.name||edAuto(p,names),edit=V4.edEdit===p.id;
-      return '<div class="edrow'+(p.hidden?" hid":"")+'" style="--c:'+k[2]+'"><div class="grow">'+(edit?'<div class="frow"><input class="inp" id="edName" maxlength="60" value="'+esc(p.name||"")+'" placeholder="'+esc(edAuto(p,names))+'" aria-label="'+esc(t("ed_rename"))+'">'+btn(t("save"),'data-edsave="'+p.id+'"','sm p','check')+btn(t("hg_cancel"),'data-edcancel="1"','sm ghost')+'</div>':'<b>'+esc(nmx)+'</b>'+(p.name?' <span class="meta">('+esc(edAuto(p,names))+')</span>':""))+
-        edFacts(p,names)+edEntRow(p)+'</div><div class="edbtns">'+(edit?"":'<button type="button" class="ch sm" data-edren="'+p.id+'">'+t("ed_rename")+'</button>')+'<button type="button" class="ch sm" data-edhide="'+p.id+'" data-h="'+(p.hidden?0:1)+'">'+t(p.hidden?"ble_show":"ble_hide")+'</button></div></div>';}).join("")+'</div>';});
+      return '<div class="edrow'+(p.hidden?" hid":"")+'" style="--c:'+k[2]+'"><div class="grow">'+(edit?'<div class="frow"><input class="inp" id="edName" maxlength="60" value="'+esc(p.name||"")+'" placeholder="'+esc(edAuto(p,names))+'" aria-label="'+esc(t("ed_rename"))+'">'+btn(t("save"),'data-edsave="'+esc(p.id)+'"','sm p','check')+btn(t("hg_cancel"),'data-edcancel="1"','sm ghost')+'</div>':'<b>'+esc(nmx)+'</b>'+(p.name?' <span class="meta">('+esc(edAuto(p,names))+')</span>':""))+
+        edFacts(p,names)+edEntRow(p)+'</div><div class="edbtns">'+(edit?"":'<button type="button" class="ch sm" data-edren="'+esc(p.id)+'">'+t("ed_rename")+'</button>')+'<button type="button" class="ch sm" data-edhide="'+esc(p.id)+'" data-h="'+(p.hidden?0:1)+'">'+t(p.hidden?"ble_show":"ble_hide")+'</button></div></div>';}).join("")+'</div>';});
   if(!(e.patterns||[]).length&&e.days>=e.min_days)h+='<div class="card empty2">'+t("ed_none")+'</div>';
   if(hidden)h+='<div class="frow">'+btn(fmtK(showH?"ed_hide_hidden":"ed_show_hidden",{n:hidden}),'id="edShowH"','sm ghost')+'</div>';
   return h;}

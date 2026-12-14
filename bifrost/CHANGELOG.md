@@ -2,6 +2,12 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] – 2026-12-14
+
+### Security
+- **Bridge:** the WebSocket commands `bifrost_bridge/entities` and `bifrost_bridge/card_publish` limit the size of their lists and objects before the content check.
+- **App:** the page escapes more values from Home Assistant (people menu, buttons of the patterns).
+
 ## [1.0.0] – 2026-12-09
 
 Bifrost 1.0 finds the daily rhythm of a household: who comes and goes, through which entrance and when. It works in any house without names or set-up.
