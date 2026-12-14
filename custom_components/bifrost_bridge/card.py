@@ -356,6 +356,10 @@ def clean_live(v: object) -> dict[str, Any]:
                 row[key] = p[key][:60]
         if p.get("x") is not None and p.get("y") is not None:
             row["x"], row["y"] = _f(p["x"]), _f(p["y"])
+        if p.get("err") is not None:
+            row["err"] = _f(p["err"], 0.3, 8)  # 0.50: uncertainty ring (metres)
+        if p.get("unsure") is True:
+            row["unsure"] = True  # 0.50: "?" when two rooms are almost equal
         people.append(row)
     ble = []
     for b in _list(v.get("ble"), MAX_BLE):

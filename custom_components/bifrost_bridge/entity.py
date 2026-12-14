@@ -145,5 +145,6 @@ def expire_tick(hass: HomeAssistant) -> None:
     now = time.monotonic()
     for uid, obj in list(st["objs"].items()):
         exp = (obj._row or {}).get("expire")
-        if exp and now - st["seen"].get(uid, 0) > exp and obj.entity_id:
+        # a disabled entity stays in objs without hass: skip it, or the loop stops for every entity after it
+        if exp and now - st["seen"].get(uid, 0) > exp and obj.entity_id and obj.hass is not None:
             obj.async_write_ha_state()

@@ -319,6 +319,28 @@ async def test_entities(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_cl
     assert not msg["success"] and msg["error"]["code"] == "invalid_format"
 
 
+async def test_disabled_entity_does_not_stop_the_expiry(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client: Any) -> None:
+    """HACS review: a disabled entity in front of an expiring one must not stop the expiry check."""
+    er.async_get(hass).async_get_or_create("sensor", DOMAIN, "bifrost_first", suggested_object_id="bifrost_first", disabled_by=er.RegistryEntryDisabler.USER)
+    rows = [
+        {"uid": "first", "entity_id": "sensor.bifrost_first", "state": "home", "expire": 30},
+        {"uid": "alarm", "entity_id": "sensor.bifrost_alarm", "state": "arm", "expire": 30},
+    ]
+    client = await _ws(hass, hass_ws_client)
+    assert (await _call(client, "entities", entities=rows))["success"]
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.bifrost_first") is None  # disabled: not added
+    assert hass.states.get("sensor.bifrost_alarm").state == "arm"  # type: ignore[union-attr]
+    store = bentity.store(hass)
+    order = list(store["objs"])
+    assert order.index("first") < order.index("alarm")  # the disabled one comes first
+    store["seen"]["first"] -= 60
+    store["seen"]["alarm"] -= 60
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=6))
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.bifrost_alarm").state == "unavailable"  # type: ignore[union-attr]
+
+
 async def test_entities_before_the_platforms(hass: HomeAssistant, http: None, gateways: list[Any], entry: MockConfigEntry) -> None:
     """Rows that arrive while the entry is not loaded are added when the platforms start."""
     bentity.publish(hass, [ROWS[1] | {"domain": "binary_sensor", "attrs": {}, "unit": None, "state_class": None, "expire": None}], [])
