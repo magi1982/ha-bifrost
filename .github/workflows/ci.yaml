@@ -46,7 +46,7 @@ jobs:
           python-version: "3.13"
       - name: Logic tests of the bridge (before Home Assistant is installed)
         run: |
-          pip install pytest==8.3.5 pytest-cov==6.0.0
+          pip install pytest==9.0.0 pytest-cov==7.0.0
           pytest -q tests -p no:cacheprovider --cov=custom_components/bifrost_bridge --cov-report=
       - name: Install Home Assistant test tools
         run: |
