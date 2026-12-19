@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install tools (test only – the app itself has no dependencies)
-        run: pip install pytest ruff bandit
+        run: pip install pytest==9.2.0 ruff==0.17.8 bandit==1.9.4
       - name: Ruff lint
         run: ruff check .
       - name: Ruff format
@@ -46,7 +46,7 @@ jobs:
           python-version: "3.13"
       - name: Logic tests of the bridge (before Home Assistant is installed)
         run: |
-          pip install pytest pytest-cov
+          pip install pytest==9.0.0 pytest-cov==7.0.0
           pytest -q tests -p no:cacheprovider --cov=custom_components/bifrost_bridge --cov-report=
       - name: Install Home Assistant test tools
         run: |
