@@ -23,6 +23,7 @@ secrets.yaml
 *.log
 coverage/
 htmlcov/
+.coverage
 .obsidian/workspace*.json
 .obsidian/cache
 .trash/

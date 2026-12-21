@@ -208,7 +208,7 @@ Die Bridge liest Bluetooth nur, trägt die Entitäten von Bifrost und sendet nic
 | `log_level` | info | Detailgrad der Protokolle |
 
 ### Datenschutz & Sicherheit
-Alles bleibt zu Hause. Keine Cloud, keine Telemetrie, keine Fremdbibliotheken. Die Oberfläche ist nur über Home Assistant erreichbar (Ingress), und die App läuft mit eigenem AppArmor-Profil (Sicherheitsbewertung 8 von 8). Bifrost schaltet eine Alarmanlage **nie** unscharf. Details in [SECURITY.md](https://github.com/magi1982/ha-bifrost/blob/main/SECURITY.md).
+Alles bleibt zu Hause. Keine Cloud, keine Telemetrie, keine Fremdbibliotheken. Die Oberfläche ist nur über Home Assistant (Ingress) und nur für Administratoren erreichbar, und die App läuft mit eigenem AppArmor-Profil (Sicherheitsbewertung 8 von 8). Bifrost schaltet eine Alarmanlage **nie** unscharf. Details in [SECURITY.md](https://github.com/magi1982/ha-bifrost/blob/main/SECURITY.md).
 
 ### Ausblick
 Backtests und Freigabe auf echten Daten, dann das Signal an die Alarmanlage (1.0). Loxone-Anbindung (nur lesen) für Alarmzustand und NFC-Benutzer. Siehe [NEXT.md](https://github.com/magi1982/ha-bifrost/blob/main/NEXT.md).

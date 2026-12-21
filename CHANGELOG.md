@@ -2,6 +2,18 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] – 2026-12-21
+
+### Security
+- **Only administrators open the app.** Bifrost now checks the Home Assistant user on every request. Before, a user without administrator rights could read and change data of the app. Update now.
+- **Safe when unclear.** If Bifrost cannot check the user, it refuses the request.
+
+### Changed
+- Users without administrator rights see a short notice. Entities, automations and the dashboard card work as before.
+
+### Tests
+- Tests for administrators, normal users, a missing user, a disabled user and a Home Assistant that does not answer.
+
 ## [1.1.1] – 2026-12-14
 
 ### Fixed
