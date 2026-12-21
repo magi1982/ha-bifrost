@@ -3,6 +3,7 @@
 Security:
 - Only the Home Assistant Ingress proxy (172.30.32.2) may connect, unless
   BIFROST_DEV=1 is set for local development.
+- Every request needs an active administrator of Home Assistant (access.py).
 - Request bodies are limited in size and strictly validated.
 - Only static files from the bundled folder are served (no path traversal).
 """
@@ -21,6 +22,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 from . import httpcache
+from .access import USER_HEADER, AdminGate, refusal_page
 from .categories import STATUSES, is_valid_category, is_valid_role
 
 LOG = logging.getLogger(__name__)
@@ -169,7 +171,9 @@ ACTIONS = {
 }
 
 
-def make_handler(service, dev: bool = False):  # noqa: ANN001
+def make_handler(service, dev: bool = False, gate: AdminGate | None = None):  # noqa: ANN001
+    """Without a gate every request is refused, except in dev mode."""
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "Bifrost"
         timeout = REQUEST_TIMEOUT
@@ -180,9 +184,20 @@ def make_handler(service, dev: bool = False):  # noqa: ANN001
 
         # --- helpers -----------------------------------------------------------
         def _allowed(self) -> bool:
-            if dev or self.client_address[0] == INGRESS_IP:
+            if dev:
                 return True
-            self._send(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
+            if self.client_address[0] != INGRESS_IP or gate is None:
+                self._send(HTTPStatus.FORBIDDEN, {"error": "forbidden"})
+                return False
+            ids = self.headers.get_all(USER_HEADER) or []
+            verdict = gate.is_admin(ids[0] if len(ids) == 1 else None)  # the Supervisor sends exactly one
+            if verdict is True:
+                return True
+            code = HTTPStatus.SERVICE_UNAVAILABLE if verdict is None else HTTPStatus.FORBIDDEN
+            if self.command == "GET" and self._route() in ("/", "/index.html"):
+                self._send(code, refusal_page(verdict, getattr(service, "language", "en")), "text/html")
+            else:
+                self._send(code, {"error": "user check failed" if verdict is None else "administrators only"})
             return False
 
         def _send(self, code: HTTPStatus, obj: object, ctype: str = "application/json", cache: bool = False) -> None:
@@ -404,6 +419,6 @@ class BoundedThreadingHTTPServer(ThreadingHTTPServer):
 def serve(service, port: int = 8099) -> ThreadingHTTPServer:  # noqa: ANN001
     dev = os.environ.get("BIFROST_DEV") == "1"
     host = "0.0.0.0" if not dev else "127.0.0.1"  # noqa: S104  # nosec B104 – inside the app container, reachable only via Ingress
-    httpd = BoundedThreadingHTTPServer((host, port), make_handler(service, dev))
+    httpd = BoundedThreadingHTTPServer((host, port), make_handler(service, dev, None if dev else AdminGate(service.client.list_users)))
     LOG.info("Web UI listening on %s:%d%s", host, port, " (dev mode)" if dev else "")
     return httpd

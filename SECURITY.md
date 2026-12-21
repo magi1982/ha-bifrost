@@ -8,6 +8,7 @@ Please **do not open a public issue**. Use GitHub's private vulnerability report
 - **No secrets in code or logs.** The only credential is the `SUPERVISOR_TOKEN` provided by Home Assistant at runtime. It is never logged or stored. Future connector keys (UniFi, Loxone) will be stored only in the app's private `/data` folder.
 - **Least privilege.** The app requests `homeassistant_api` only (read states/registries, write its own `bifrost_*` entities). No `hassio_api`, no host network, no privileged mode, no extra ports – the UI is reachable only through Home Assistant Ingress.
 - **Ingress only.** The web server rejects every client except the Ingress proxy (`172.30.32.2`).
+- **Administrators only.** Every request, also a read, needs an active administrator of Home Assistant. The app takes the user id from the Supervisor (`X-Remote-User-Id`) and the role from the user list of Home Assistant. No user or no answer: refused.
 - **Strict input validation.** All API input is size-limited (4 KB) and checked against allow-lists (entity id pattern, status, category, role). Only bundled static files are served.
 - **Fail closed.** Missing or unavailable data leads to "Unknown", never to "house empty".
 - **CSRF and resource limits.** POST needs JSON plus a custom header; at most 16 parallel connections with a 10 s timeout.
@@ -18,6 +19,7 @@ Please **do not open a public issue**. Use GitHub's private vulnerability report
 ## Threat model (short)
 | Threat | Mitigation |
 |---|---|
+| A household member without administrator rights opens the app | Every request checks the role; the app refuses |
 | Someone on the LAN calls the API | Only the Ingress IP is accepted; HA authentication protects Ingress |
 | Spoofed BLE/Wi-Fi signals make the house look empty | Spoofable signals never decide alone; shadow mode by default; arming is done by the alarm system, disarming only by the owner |
 | Token leak through logs | Token never logged; error messages contain no headers |

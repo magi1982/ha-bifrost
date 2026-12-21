@@ -369,8 +369,8 @@ class HAClient:
         finally:
             ws.close()
 
-    def _ws_open(self) -> _SimpleWebSocket:
-        ws = _SimpleWebSocket(self._ws_url(), self.timeout)
+    def _ws_open(self, timeout: float | None = None) -> _SimpleWebSocket:
+        ws = _SimpleWebSocket(self._ws_url(), timeout or self.timeout)
         try:
             if ws.recv_json().get("type") != "auth_required":
                 raise HAError("Unexpected WebSocket greeting")
@@ -381,6 +381,19 @@ class HAClient:
             ws.close()
             raise
         return ws
+
+    def list_users(self) -> list[dict]:
+        """1.1.2: the users of Home Assistant with their groups – only to check who may open the app."""
+        ws = self._ws_open(timeout=5)  # short: a request of the browser waits for it
+        try:
+            ws.send_json({"id": 1, "type": "config/auth/list"})
+            msg = ws.recv_json()
+            res = msg.get("result")
+            if not msg.get("success") or not isinstance(res, list):
+                raise HAError("config/auth/list failed")
+            return res
+        finally:
+            ws.close()
 
     def bridge_info(self) -> dict:
         """0.25: ask the Bifrost Bridge integration for its version. Raises HAError(<HA error code>) when it fails,

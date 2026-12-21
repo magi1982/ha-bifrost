@@ -16,6 +16,13 @@
 - **0.4.0** – built and tested, **not released yet**: the roadmap 0.4–1.0 below is implemented in one go (163 tests, synthetic household, GUI check). Still open, see the `⏳` marks: Loxone read-only connector (alarm state, NFC user), push question, real ESP32/IRK scanners, CO₂ test, backtesting on real data. The alarm signal stays off until the release gate is green on real data.
 - Everything below is the agreed concept. It is built **one version at a time**; every version is released only after the maintainer's OK.
 
+## 1.1.2 · Only administrators open the app (built 2026-12-21)
+- **Scope:** every request checks the Home Assistant user. Only active administrators and the owner pass.
+- **UI:** a short notice for other users, in the language of the app.
+- **Limits:** a changed role counts after one minute at the latest. No answer from Home Assistant: the last user list counts for 5 minutes, then Bifrost refuses.
+- **Tests:** tests/test_access.py.
+- **Open:** option to allow single users without administrator rights (for example a wall tablet).
+
 ## 1.0.0 · Coming & going (built 2026-12-09, waiting for release OK)
 - **Scope:** transits (direction by sensor order, door sensors, access readers, one passage per opening, entrance groups, person by phone), rhythms with data-driven time windows, noise pulse filter, door role keeps the owner's answer, person-made everyday steps, kids-alone entity with an "Adult" setting, one question list, real question counts, fixed BLE devices hidden automatically, HA groups never duplicates, localised sensor problems, smaller live payload, bridge entities after an HA restart.
 - **Entities:** `binary_sensor.bifrost_transit_<slug>` (opt-in per rhythm), `binary_sensor.bifrost_kids_alone`.

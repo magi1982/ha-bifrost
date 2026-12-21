@@ -223,7 +223,7 @@ The bridge reads Bluetooth only, carries Bifrost's own entities and sends nothin
 | `log_level` | info | Logging detail |
 
 ### Privacy & security
-Everything stays in your home. No cloud, no telemetry, no dependencies outside the Python standard library. The UI is only reachable through Home Assistant (Ingress), and the app runs with its own AppArmor profile (security rating 8 of 8). See [SECURITY.md](https://github.com/magi1982/ha-bifrost/blob/main/SECURITY.md).
+Everything stays in your home. No cloud, no telemetry, no dependencies outside the Python standard library. The UI is only reachable through Home Assistant (Ingress) and only for administrators, and the app runs with its own AppArmor profile (security rating 8 of 8). See [SECURITY.md](https://github.com/magi1982/ha-bifrost/blob/main/SECURITY.md).
 
 ### Roadmap
 Backtests on real data and the release gate on real data, then the signal to the alarm system (1.0). Loxone read-only connector for alarm state and NFC users. See [NEXT.md](https://github.com/magi1982/ha-bifrost/blob/main/NEXT.md).
