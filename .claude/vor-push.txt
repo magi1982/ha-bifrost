@@ -1,0 +1,13 @@
+# Checks before every push (same as .github/workflows). One command per line.
+# Set up once: a Python 3.13 venv with requirements_bridge_test.txt, the output of "python tools/ha_component_reqs.py bluetooth", ruff==0.17.8, bandit==1.9.4 and zizmor==1.33.1, plus gitleaks.
+# Only in the CI: hassfest, HACS, app lint, image build.
+ruff check .
+ruff format --check .
+# Without the Home Assistant test plugin, like the CI (it blocks sockets and event loops).
+python -m pytest -q tests -p no:homeassistant -p no:socket -p no:cacheprovider --cov=custom_components/bifrost_bridge --cov-report=
+python -m pytest -q tests_bridge -p no:cacheprovider -o testpaths=tests_bridge -o asyncio_mode=auto --cov=custom_components/bifrost_bridge --cov-append --cov-report=term-missing --cov-fail-under=95
+coverage report --include="*/config_flow.py" --fail-under=100
+mypy
+bandit -q -r bifrost/app -c pyproject.toml
+gitleaks git --redact --no-banner --exit-code 1 .
+zizmor --offline --min-severity low .github/workflows/
