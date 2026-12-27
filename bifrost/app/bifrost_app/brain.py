@@ -19,7 +19,7 @@ from collections import deque
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
-from . import alarm, balance, baseline, blocks, calwords, corrections, echo, evidence, guard, hindsight, house, returns, scorecard, sensorcheck, special, timing, value
+from . import alarm, balance, baseline, blocks, calwords, corrections, echo, evidence, guard, hindsight, house, nightways, returns, scorecard, sensorcheck, special, timing, value
 from . import routines as rt
 from . import sides as _sides
 from . import transit as _transit
@@ -85,6 +85,9 @@ class Brain:
         self._sleep_cand: datetime | None = None  # 0.50: since when a derived "asleep" waits for its hold time
         self._derived_asleep = False  # 0.50: the last decision was a derived "asleep"
         self._awake_last: datetime | None = None  # 0.50: the last time an awake hint kept the house awake
+        self.night_ways: dict = store.get_obj("model", "night_ways") or {}  # 1.2: learned short ways at night
+        self.walk = nightways.NightWalk()  # 1.2: who is up right now, while Bifrost says "asleep"
+        self._way = False  # 1.2: all motion since "asleep" was a short known way
         self.cal_active: list[str] = []  # 0.50: titles of the calendar entries running now (set by the service, never stored)
         self.manual_on: dict[str, datetime] = {}  # 0.33: lights/devices a person switched on that are still on (set by the service)
         self.outside: dict | None = None  # 0.33: somebody went out from inside and is not back yet (set by the service)
@@ -206,8 +209,12 @@ class Brain:
             if kind == "on" and m.get("category") == "motion" and side not in ("outside", "transition"):
                 if not pet:
                     self.motion_last, self.motion_last_eid = _p(edge["ts"]), eid
+                    if self._derived_asleep:
+                        self.walk.motion(eid, self.motion_last)
                 elif eid not in self.floor_groups and eid not in self.auto_zones:
                     self.pet_motion.append((_p(edge["ts"]), eid))
+            if kind == "on" and m.get("category") == "openings" and self._derived_asleep:
+                self.walk.opening(_p(edge["ts"]), bool(m.get("window")))
             owner = self._tracker_owner().get(eid)
             if owner and kind in ("home", "away"):
                 self.identity.append({"ts": _p(edge["ts"]), "who": owner[1], "pid": owner[0], "kind": kind, "strength": self.strength(eid)})
@@ -295,6 +302,7 @@ class Brain:
             for row in led["people"]:
                 row["visibility"] = vis.get(row["id"])
             can_dir = any(e.get("direction") for e in self.detector.model.get("entrances", []))
+            self._way = self._on_night_way(states, now)
             prob = self.probabilities(d, states, now)
             mage = (now - self.motion_last).total_seconds() / 60 if self.motion_last else None
             estimate_no_device(led, prob.get("p_home"), mage)  # 0.50 (8): display only, the guard reads "state"
@@ -355,7 +363,20 @@ class Brain:
             return 0.05
         self.restore_motion(now)
         quiet = self.motion_last is None or now - self.motion_last > timedelta(minutes=30)
-        return 0.85 if quiet else 0.4
+        return 0.85 if quiet or self._way else 0.4
+
+    def _on_night_way(self, states: dict[str, dict], now: datetime) -> bool:
+        """1.2: Bifrost says "asleep" and all motion since then was a short known way (bathroom and back)."""
+        if not self._derived_asleep or not self.options.get("night_ways", True):
+            self.walk.reset()
+            return False
+        if self.gs.suspicion:
+            return False  # an entry nobody explained: never call motion harmless
+        still_on = {e for e in self.walk.ids if ((states.get(e) or {}).get("state") or "").lower() == "on"}
+        return self.walk.calm(self.night_ways, still_on, self._manual_lights(now), now)
+
+    def _manual_lights(self, now: datetime) -> dict[str, datetime]:
+        return {e: t for e, t in self.manual_on.items() if now - t <= timedelta(minutes=self.MANUAL_MAX_MIN)}
 
     # --- 0.33: awake hints – somebody is up, the house is not asleep ----------------------------------
     AWAKE_MIN = 30
@@ -383,7 +404,8 @@ class Brain:
                 held = now - since >= hold
                 if self._derived_asleep or held:
                     last = f"{self.motion_last.astimezone().strftime('%H:%M')}" if self.motion_last else "–"
-                    d = replace(d, reasons=[f"Night time, last motion inside at {last} – everybody home is asleep", *d0.reasons])
+                    why = f"Short way at night at {last} – everybody stays asleep" if self._way else f"Night time, last motion inside at {last} – everybody home is asleep"
+                    d = replace(d, reasons=[why, *d0.reasons])
                     self._derived_asleep = True
                 else:
                     left = max(1, self.SLEEP_HOLD_MIN - int((now - since).total_seconds() // 60))
@@ -437,9 +459,9 @@ class Brain:
         out = []
         name = lambda e: (self.meta.get(e) or {}).get("name") or e  # noqa: E731
         hm = lambda t: t.astimezone().strftime("%H:%M")  # noqa: E731
-        if self.motion_last is not None and now - self.motion_last <= timedelta(minutes=self.AWAKE_MIN):
+        if not self._way and self.motion_last is not None and now - self.motion_last <= timedelta(minutes=self.AWAKE_MIN):
             out.append(f"Motion inside at {hm(self.motion_last)} ({name(self.motion_last_eid or '?')})")
-        manual = {e: t for e, t in self.manual_on.items() if now - t <= timedelta(minutes=self.MANUAL_MAX_MIN)}
+        manual = {} if self._way else self._manual_lights(now)
         for e, t in sorted(manual.items(), key=lambda kv: kv[1], reverse=True)[:1]:
             out.append(f"{name(e)} switched on by hand at {hm(t)} and still on")
         if manual and any(now - t <= timedelta(minutes=self.AWAKE_MIN) for t, _ in self.pet_motion):
@@ -800,6 +822,15 @@ class Brain:
             self.returns = returns.learn(timelines, calwords.holiday_days(spans, self.words or {}), now)
             self.store.put_obj("model", "returns", {"people": self.returns})
 
+        def learn_night_ways() -> None:  # 1.2: short ways at night, from the facts only
+            sides = model.get("sides", {})
+            skip = quiet_skip | {e for e in self.meta if (sides.get(e) or {}).get("side") in ("outside", "transition")}
+            ways = nightways.learn(events, self.meta, skip, self.hind["sleep"], now, label_at)
+            with self._lock:
+                self.night_ways = ways
+            self.store.put_obj("model", "night_ways", ways)
+
+        step("night_ways", learn_night_ways)
         step("calendar_words", learn_words)
         step("routines", learn_routines)
         step("timing", learn_timing)

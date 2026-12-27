@@ -25,6 +25,7 @@ DE: dict[str, str] = {
     "Unknown": "Unklar",
     "Unclear": "Unklar",
     "Night time, last motion inside at {} – everybody home is asleep": "Nachtzeit, letzte Bewegung im Haus um {} – alle daheim schlafen",
+    "Short way at night at {} – everybody stays asleep": "Kurzer Weg in der Nacht um {} – alle schlafen weiter",
     "Not asleep: {}": "Nicht schlafend: {}",
     "Motion inside at {} ({})": "Bewegung im Haus um {} ({})",
     "{} switched on by hand at {} and still on": "{} um {} von Hand eingeschaltet und noch an",

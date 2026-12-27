@@ -1,5 +1,5 @@
 name: Bifrost
-version: "1.1.2"
+version: "1.2.0"
 slug: bifrost
 description: Local, learning presence detection – knows when your home is empty.
 url: https://github.com/magi1982/ha-bifrost
@@ -40,6 +40,7 @@ schema:
   doorbell_push: bool?
   window_left_push: bool?
   visit_quiet_minutes: int(1,240)?
+  night_ways: bool?
   short_exit: bool?
   short_exit_minutes: int(5,120)?
   alarm_signal: bool

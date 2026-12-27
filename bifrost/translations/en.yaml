@@ -41,6 +41,9 @@ configuration:
   visit_quiet_minutes:
     name: Visit end after (minutes)
     description: In holiday mode, the visit ends after this many minutes without activity after the exit door. Default is 10.
+  night_ways:
+    name: Short ways at night
+    description: Bifrost learns short ways at night, for example to the bathroom. Such a way keeps the state "asleep". Default is on.
   short_exit:
     name: Short way out
     description: An entry is explained (info, no alarm) when somebody went out from inside through the same door or window shortly before. Default is on.
