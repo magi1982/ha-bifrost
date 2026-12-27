@@ -843,6 +843,7 @@ class Brain:
             "entrances": len(model["entrances"]),
             "routines": len(self.routines),
             "words": len(self.words.get("words", {})),
+            "night_ways": len(self.night_ways.get("ways", {})),
             "empty_h": hind["stats"]["empty_h"],
             "evidence_ready": self.evidence.get("ready", False),
         }

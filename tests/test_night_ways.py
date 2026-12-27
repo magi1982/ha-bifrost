@@ -207,7 +207,7 @@ def test_learning_stores_the_ways(tmp_path):
     for d in range(4):
         for e in bath_way(d):
             b.store.add_event(datetime.fromisoformat(e["ts"]), e["entity_id"], "x", "motion", "Evidence", e["state"], kind=e["kind"])
-    b.learn(at(12, day=5), {}, [], {})
+    assert b.learn(at(12, day=5), {}, [], {})["night_ways"] == 2  # the log line: a count, no places
     assert b.learn_steps["night_ways"]["ok"]
     assert set(b.night_ways["ways"]) == {HALL, BATH}
     assert Brain(b.store, {}).night_ways == b.night_ways
