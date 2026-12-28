@@ -2,6 +2,21 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] – 2026-12-28
+
+### Added
+- **Short ways at night.** Bifrost learns the usual short ways at night, for example to the bathroom and back. Such a way keeps the state "asleep".
+- **Learning.** A place counts after 3 nights in which the house was quiet again afterwards. Bifrost uses the events it already stored.
+- **Real wake-up.** An unknown place, an open door or a longer stay (8 to 15 minutes, learned) still changes the state to "home".
+- **Option `night_ways`** (default on). Without learned ways nothing changes.
+
+### Safety
+- The alarm for a window that opens in a quiet house works as before. A way never explains an entry.
+- "Asleep" is an estimate. Never use it as the only protection.
+
+### Privacy
+- The learned ways stay in the storage of the app. The log shows only how many places Bifrost learned.
+
 ## [1.1.2] – 2026-12-21
 
 ### Security

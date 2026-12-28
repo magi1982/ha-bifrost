@@ -1135,7 +1135,8 @@ class BifrostService(HouseMixin, BleFreshMixin, PublishMixin, BleMixin, CardMixi
             self._window_events([{"kind": "empty_open", "window": entity_id, "ts": ts}])
             return
         if kind in ("window", "opening") or (kind == "door" and not entrance):
-            asleep = state == "asleep"
+            # 1.2: somebody on a short way at night may open a window – that is no quiet house
+            asleep = state == "asleep" and not self.brain.walk.running(ts)
             pets = None
             if self.settings.pets != "none":
                 pets = {e for e, m in self.brain.meta.items() if m.get("category") == "motion" and e not in self.settings.pet_free}

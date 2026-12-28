@@ -16,6 +16,15 @@
 - **0.4.0** – built and tested, **not released yet**: the roadmap 0.4–1.0 below is implemented in one go (163 tests, synthetic household, GUI check). Still open, see the `⏳` marks: Loxone read-only connector (alarm state, NFC user), push question, real ESP32/IRK scanners, CO₂ test, backtesting on real data. The alarm signal stays off until the release gate is green on real data.
 - Everything below is the agreed concept. It is built **one version at a time**; every version is released only after the maintainer's OK.
 
+## 1.2.0 · Short ways at night (built 2026-12-28, waiting for release OK)
+- **Scope:** Bifrost learns short ways at night (bathroom and back) and keeps "asleep". Before, every single motion gave "home" for about 35–50 minutes.
+- **Learned from facts:** quiet 30 min before and after, each walk at most 15 min, no door, not in the first hour of the sleep window. 3 nights per place, and at least as many nights as with a real wake-up.
+- **Wakes the house:** an unknown place, a door, a window that opened just before, an unexplained entry, or more time than the learned limit (8–15 min).
+- **UI:** no new page. The reason on Home says "Short way at night". Option `night_ways`.
+- **Limits:** a real wake-up on known places shows up to 15 min later. An intruder on known places looks like a short way – the alarm system must not rely on "asleep" alone. After a restart at night the first motion still gives "home".
+- **Tests:** tests/test_night_ways.py.
+- **Open:** "asleep" ends at the end of the sleep window, also on days off.
+
 ## 1.1.2 · Only administrators open the app (built 2026-12-21)
 - **Scope:** every request checks the Home Assistant user. Only active administrators and the owner pass.
 - **UI:** a short notice for other users, in the language of the app.

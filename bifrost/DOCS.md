@@ -113,6 +113,13 @@ Home Assistant gives an app only the values of the strongest gateway. The **Bifr
 
 The bridge reads Bluetooth only. It carries Bifrost's own entities and adds `binary_sensor.bifrost_bridge_connected`. It sends nothing out of Home Assistant. It sends changes every 0.5 s; the option *Send interval* also offers 0.25 s. Without the bridge, Bluetooth locating, calibration and Bluetooth signals are off. Saved calibration points and placements stay stored. Locating → Receivers shows the state and a *Check again* button.
 
+### New in 1.2
+- **Short ways at night:** Bifrost learns the usual ways at night, for example to the bathroom and back. The state stays "asleep".
+- **What counts:** a place needs 3 nights in which the house was quiet again afterwards.
+- **What wakes the house:** an unknown place, a door, a window that opened just before, or a stay longer than 8 to 15 minutes. Bifrost learns this limit.
+- **Safety:** "asleep" is an estimate. Do not use it as the only protection of an alarm system.
+- **Switch it off:** set the option `night_ways` to off.
+
 ### New in 1.1.2
 - **Only administrators open the app.** Other users see a short notice. Give a user administrator rights under Settings → People → Users. A change counts after one minute at the latest, or after 5 minutes when Home Assistant does not answer.
 - Entities, automations and the dashboard card work for every user as before.
@@ -409,7 +416,7 @@ The bridge reads Bluetooth only. It carries Bifrost's own entities and adds `bin
 
 ### New in 0.27.1
 - **Windows** are safety only. They never count for home or away. A window that opens while nobody is home is an incident (high) with a push. Bifrost switches nothing.
-- **Shell at night**: only while Bifrost says "asleep". A short wake-up (less than 20 min) keeps it; longer activity or the morning ends it.
+- **Shell at night**: only while Bifrost says "asleep". A known short way at night or a short wake-up (less than 20 min) keeps it; longer activity or the morning ends it.
 - **Mode "away"** switched on by a person is a strong hint for "empty". Activity after it makes Bifrost careful again.
 - **Door questions**: your answer counts as a strong hint. Many new openings that show another role can change it again.
 - **Entities through the Bifrost Bridge**: install the bridge 0.27.1 and restart Home Assistant. Bifrost moves its entities from MQTT to the bridge once; the entity ids stay. Without the bridge Bifrost shows a red suggestion.
@@ -583,6 +590,13 @@ Home Assistant gibt einer App nur die Werte des stärksten Gateways. Die Integra
 5. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bifrost Bridge**.
 
 Die Bridge liest Bluetooth nur. Sie trägt die Entitäten von Bifrost und legt `binary_sensor.bifrost_bridge_connected` an. Sie sendet nichts aus Home Assistant hinaus. Sie sendet alle 0,5 s die Änderungen; die Option *Sendeintervall* bietet auch 0,25 s. Ohne Bridge sind Bluetooth-Ortung, Einmessen und Bluetooth-Signale aus. Gespeicherte Messpunkte und Platzierungen bleiben. Ortung → Empfänger zeigt den Zustand und den Knopf *Erneut prüfen*.
+
+### Neu in 1.2
+- **Kurze Wege nachts:** Bifrost lernt die üblichen Wege in der Nacht, zum Beispiel ins Bad und zurück. Der Zustand bleibt „Schläft“.
+- **Was zählt:** Ein Ort braucht 3 Nächte, in denen es danach im Haus wieder ruhig war.
+- **Was das Haus weckt:** ein unbekannter Ort, eine Tür, ein kurz vorher geöffnetes Fenster oder ein Aufenthalt über 8 bis 15 Minuten. Diese Grenze lernt Bifrost.
+- **Sicherheit:** „Schläft“ ist eine Schätzung. Nutze den Zustand nie als einzigen Schutz einer Alarmanlage.
+- **Ausschalten:** Setze die Option `night_ways` auf aus.
 
 ### Neu in 1.1.2
 - **Nur Administratoren öffnen die App.** Andere Benutzer sehen einen kurzen Hinweis. Gib einem Benutzer Administrator-Rechte unter Einstellungen → Personen → Benutzer. Eine Änderung gilt spätestens nach einer Minute, oder nach 5 Minuten, wenn Home Assistant nicht antwortet.
@@ -880,7 +894,7 @@ Die Bridge liest Bluetooth nur. Sie trägt die Entitäten von Bifrost und legt `
 
 ### Neu in 0.27.1
 - **Fenster** sind nur Sicherheit. Sie zählen nie für daheim oder weg. Öffnet sich ein Fenster, während niemand daheim ist, ist das ein Vorfall (hoch) mit Push. Bifrost schaltet nichts.
-- **Hülle in der Nacht**: nur, solange Bifrost „schläft“ sagt. Ein kurzes Aufwachen (unter 20 Min.) hält sie; längere Aktivität oder der Morgen beenden sie.
+- **Hülle in der Nacht**: nur, solange Bifrost „schläft“ sagt. Ein bekannter kurzer Weg oder ein kurzes Aufwachen (unter 20 Min.) hält sie; längere Aktivität oder der Morgen beenden sie.
 - **Modus „Abwesend“**, von einer Person eingeschaltet, ist ein starker Hinweis auf „leer“. Aktivität danach macht Bifrost wieder vorsichtig.
 - **Türfragen**: Deine Antwort zählt als starker Hinweis. Viele neue Öffnungen, die etwas anderes zeigen, können sie wieder ändern.
 - **Entitäten über die Bifrost Bridge**: Installiere die Bridge 0.27.1 und starte Home Assistant neu. Bifrost zieht seine Entitäten einmal von MQTT zur Bridge um; die Entitäts-IDs bleiben. Ohne Bridge zeigt Bifrost einen roten Vorschlag.

@@ -41,6 +41,9 @@ configuration:
   visit_quiet_minutes:
     name: Besuch endet nach (Minuten)
     description: Im Ferienmodus endet der Besuch nach so vielen Minuten ohne Aktivität nach der Ausgangstür. Standard ist 10.
+  night_ways:
+    name: Kurze Wege nachts
+    description: Bifrost lernt kurze Wege in der Nacht, zum Beispiel ins Bad. Bei einem solchen Weg bleibt der Zustand „Schläft“. Standard ist ein.
   short_exit:
     name: Kurzer Ausgang
     description: Ein Eintritt gilt als erklärt (Info, kein Alarm), wenn kurz vorher jemand von innen durch dieselbe Tür oder dasselbe Fenster hinausging. Standard ist ein.
