@@ -24,10 +24,12 @@
       "init": {
         "title": "Bifrost Bridge",
         "data": {
-          "interval": "Sendeintervall (Sekunden)"
+          "interval": "Sendeintervall (Sekunden)",
+          "card_names": "Namen auf der Karte für alle Benutzer"
         },
         "data_description": {
-          "interval": "Standard ist 0,5 s. 0,25 s ist schneller und braucht etwas mehr CPU."
+          "interval": "Standard ist 0,5 s. 0,25 s ist schneller und braucht etwas mehr CPU.",
+          "card_names": "Aus: Nur Administratoren sehen die Namen von Personen und Bluetooth-Geräten. Andere Benutzer sehen die Punkte ohne Namen."
         }
       }
     }

@@ -1,0 +1,60 @@
+# Findings of .github/scripts/security_check.py that are known. Changed code is a new finding.
+semgrep:detect-insecure-websocket|bifrost/app/bifrost_app/ha_client.py|d3f2628b  # internal network of the Supervisor
+semgrep:detect-non-literal-regexp|bifrost/app/bifrost_app/static/index.html|4a9bfc9e  # own translation texts, special characters escaped
+semgrep:dynamic-urllib-use-detected|bifrost/app/bifrost_app/ha_client.py|e11eb554  # scheme is checked before, or a fixed https address
+semgrep:dynamic-urllib-use-detected|tools/update_ble_ids.py|1ec55f4d  # scheme is checked before, or a fixed https address
+semgrep:*|bifrost/app/bifrost_app/classifier.py|-  # the scanner cannot parse the new Python syntax, bandit reads this file
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|07cfed52  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|08284f8c|x2  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|08e24635  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|198c764e  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|1b082e90  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|1b82a2db  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|261180e7  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|32ff1f09  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|33e9c9c6  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|359f9517  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|395359f2  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|40a99b68  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|53fd1d63  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|5a799d30  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|633c50db  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|7196f532  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|73d8cb78  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|75b5ef62  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|7b24ec43  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|83328862  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|85534d8a  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|8db8d62b  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|8eac487f  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|93f042e6  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|adae1b9c  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|b11ffe8a  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|c17a8d85  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|cc459941  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|ecfe32b3  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|f84640b4  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|f95dcd21  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|bifrost/app/bifrost_app/static/index.html|fca91d9e  # values escaped with esc(), numbers or fixed texts, read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|176ec6f7  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|19bd56dc|x2  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|1d1d325a  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|260c85be  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|2ce10141  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|5ba8ea4d  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|5efc40c4  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|773765f3  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|7b68bd7d  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|a34a9c43  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-document-method|custom_components/bifrost_bridge/frontend/bifrost-floor-card.js|f018fa4d  # all values escaped with esc(), read for the security pass 2027-01
+semgrep:insecure-hash-algorithm-sha1|bifrost/app/bifrost_app/everyday.py|18bf6e1f  # short id or stable order, no security use
+semgrep:insecure-hash-algorithm-sha1|bifrost/app/bifrost_app/questions.py|cd644d5f  # short id or stable order, no security use
+semgrep:insecure-hash-algorithm-sha1|bifrost/app/bifrost_app/questions.py|f024a6ab  # short id or stable order, no security use
+semgrep:insecure-hash-algorithm-sha1|bifrost/app/bifrost_app/routines.py|e2353672  # short id or stable order, no security use
+semgrep:insecure-hash-algorithm-sha1|bifrost/app/bifrost_app/transit.py|af7f8d5f  # short id or stable order, no security use
+semgrep:missing-user|bifrost/Dockerfile|eb72efba  # Home Assistant apps start as root, AppArmor and no extra rights
+semgrep:part-not-read|bifrost/app/bifrost_app/static/index.html|08959644  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:part-not-read|bifrost/app/bifrost_app/static/index.html|f8cd6db9  # semgrep does not understand ?.5 in a drawing formula, only numbers, read by hand
+semgrep:prototype-pollution-loop|bifrost/app/bifrost_app/static/index.html|1952cea1  # paths with __proto__ are refused
+semgrep:prototype-pollution-loop|bifrost/app/bifrost_app/static/index.html|59690306  # paths with __proto__ are refused
+semgrep:unsafe-dynamic-method|bifrost/app/bifrost_app/static/index.html|69151ed2  # names from a fixed table in the code

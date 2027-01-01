@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock, patch
 
+import pytest
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -17,7 +18,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
 from custom_components.bifrost_bridge import entity as bentity
-from custom_components.bifrost_bridge.const import CONF_INTERVAL, DOMAIN, ISSUE_API_CHANGED, VERSION
+from custom_components.bifrost_bridge.const import CONF_CARD_NAMES, CONF_INTERVAL, DOMAIN, ISSUE_API_CHANGED, VERSION
 from custom_components.bifrost_bridge.diagnostics import async_get_config_entry_diagnostics
 
 from .conftest import advert, scanner
@@ -156,7 +157,7 @@ async def test_options_change_the_interval(hass: HomeAssistant, loaded: MockConf
     assert loaded.runtime_data.interval == 0.5
     result = await hass.config_entries.options.async_init(loaded.entry_id)
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "init"
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_INTERVAL: "0.25"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_INTERVAL: "0.25", CONF_CARD_NAMES: True})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()  # the entry reloads
     assert loaded.state is ConfigEntryState.LOADED
@@ -379,6 +380,44 @@ async def test_card(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client
     assert not msg["success"] and msg["error"]["code"] == "invalid_format"
     await viewer.send_json_auto_id({"type": "unsubscribe_events", "subscription": card_sub})
     assert (await viewer.receive_json())["success"]
+
+
+@pytest.mark.parametrize(("option", "for_all"), [(False, False), (True, True), (None, True)])
+async def test_card_names(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client: Any, hass_read_only_access_token: str, option: bool | None, for_all: bool) -> None:
+    """1.2.1: a user without administrator rights sees the names, unless the option is off."""
+    hass.config_entries.async_update_entry(loaded, options={} if option is None else {CONF_CARD_NAMES: option})
+    await hass.async_block_till_done()
+    admin = await _ws(hass, hass_ws_client)
+    viewer = await hass_ws_client(hass, hass_read_only_access_token)
+    person = {"name": "Lea", "place": "room", "floor": "EG", "x": 1, "y": 2}
+    live = {"ts": "12:00", "people": [person], "ble": [{"name": "Lea Uhr", "x": 1, "y": 2, "floor": "EG", "icon": "watch", "group": "wear"}], "visitors": [{"name": "Tom", "door": ""}]}
+    assert (await _call(viewer, "card_subscribe"))["success"]
+    await viewer.receive_json()
+    assert (await _call(admin, "card_publish", live=live))["success"]
+    got = (await viewer.receive_json())["event"]["live"]
+    assert got["people"][0]["x"] == 1
+    assert ("Lea" in str(got) and "Tom" in str(got)) is for_all
+    assert ("Lea" in str(got) or "Tom" in str(got)) is for_all
+    assert "Lea" in str(bentity.shared(hass)["card"]["live"])  # the stored data stays whole for administrators
+
+
+async def test_remove_entry_forgets_map_and_values(hass: HomeAssistant, loaded: MockConfigEntry, hass_ws_client: Any) -> None:
+    """1.2.1: after the bridge is removed, no map, dots or values stay in memory, and new ones are refused."""
+    admin = await _ws(hass, hass_ws_client)
+    viewer = await _ws(hass, hass_ws_client)
+    live = {"ts": "12:00", "people": [{"name": "Lea", "place": "room", "floor": "EG", "x": 1, "y": 2}], "ble": [], "visitors": []}
+    assert (await _call(admin, "card_publish", live=live))["success"]
+    assert (await _call(admin, "entities", entities=ROWS[:1]))["success"]
+    assert (await _call(viewer, "card_subscribe"))["success"]
+    assert (await viewer.receive_json())["event"]["live"]["people"][0]["name"] == "Lea"
+    assert await hass.config_entries.async_remove(loaded.entry_id)
+    await hass.async_block_till_done()
+    assert (await viewer.receive_json())["event"] == {"map": None, "live": None}
+    data = bentity.shared(hass)
+    assert data["card"]["live"] is None and not data["ents"]["rows"] and not data["ents"]["seen"]
+    for cmd, body in (("card_publish", {"live": live}), ("entities", {"entities": ROWS[:1]})):
+        msg = await _call(admin, cmd, **body)
+        assert not msg["success"] and msg["error"]["code"] == "not_loaded"
 
 
 # ---------------------------------------------------------------- diagnostics

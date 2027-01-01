@@ -244,6 +244,8 @@ def make_handler(service, dev: bool = False, gate: AdminGate | None = None):  # 
                         size = int(line.split(b";", 1)[0].strip() or b"0", 16)
                     except ValueError as err:
                         raise ValueError("bad chunk") from err
+                    if size < 0:
+                        raise ValueError("bad chunk")  # 1.2.1: a negative size would read without a limit
                     if size == 0:
                         self.rfile.readline(64)  # trailing CRLF
                         break

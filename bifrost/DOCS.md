@@ -111,7 +111,7 @@ Home Assistant gives an app only the values of the strongest gateway. The **Bifr
 4. Restart Home Assistant.
 5. Open **Settings → Devices & services → Add integration → Bifrost Bridge**.
 
-The bridge reads Bluetooth only. It carries Bifrost's own entities and adds `binary_sensor.bifrost_bridge_connected`. It sends nothing out of Home Assistant. It sends changes every 0.5 s; the option *Send interval* also offers 0.25 s. Without the bridge, Bluetooth locating, calibration and Bluetooth signals are off. Saved calibration points and placements stay stored. Locating → Receivers shows the state and a *Check again* button.
+The bridge reads Bluetooth only. It carries Bifrost's own entities and adds `binary_sensor.bifrost_bridge_connected`. It sends nothing out of Home Assistant. It sends changes every 0.5 s; the option *Send interval* also offers 0.25 s. Every Home Assistant user sees the names on the dashboard card. Switch off the option *Names on the card for all users* to show them only to administrators. Without the bridge, Bluetooth locating, calibration and Bluetooth signals are off. Saved calibration points and placements stay stored. Locating → Receivers shows the state and a *Check again* button.
 
 ### New in 1.2
 - **Short ways at night:** Bifrost learns the usual ways at night, for example to the bathroom and back. The state stays "asleep".
@@ -589,7 +589,7 @@ Home Assistant gibt einer App nur die Werte des stärksten Gateways. Die Integra
 4. Starte Home Assistant neu.
 5. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bifrost Bridge**.
 
-Die Bridge liest Bluetooth nur. Sie trägt die Entitäten von Bifrost und legt `binary_sensor.bifrost_bridge_connected` an. Sie sendet nichts aus Home Assistant hinaus. Sie sendet alle 0,5 s die Änderungen; die Option *Sendeintervall* bietet auch 0,25 s. Ohne Bridge sind Bluetooth-Ortung, Einmessen und Bluetooth-Signale aus. Gespeicherte Messpunkte und Platzierungen bleiben. Ortung → Empfänger zeigt den Zustand und den Knopf *Erneut prüfen*.
+Die Bridge liest Bluetooth nur. Sie trägt die Entitäten von Bifrost und legt `binary_sensor.bifrost_bridge_connected` an. Sie sendet nichts aus Home Assistant hinaus. Sie sendet alle 0,5 s die Änderungen; die Option *Sendeintervall* bietet auch 0,25 s. Jeder Benutzer von Home Assistant sieht die Namen auf der Dashboard-Karte. Schalte die Option *Namen auf der Karte für alle Benutzer* aus, dann sehen sie nur Administratoren. Ohne Bridge sind Bluetooth-Ortung, Einmessen und Bluetooth-Signale aus. Gespeicherte Messpunkte und Platzierungen bleiben. Ortung → Empfänger zeigt den Zustand und den Knopf *Erneut prüfen*.
 
 ### Neu in 1.2
 - **Kurze Wege nachts:** Bifrost lernt die üblichen Wege in der Nacht, zum Beispiel ins Bad und zurück. Der Zustand bleibt „Schläft“.

@@ -177,35 +177,42 @@ class BleHub:
         return [sources[s].get("name") or s for s in self.health.tick(sources, now)]
 
     # --- settings ------------------------------------------------------------------------
-    def set_settings(self, body: dict) -> dict:
+    @staticmethod
+    def checked_settings(body: dict, current: dict) -> dict:
+        """The settings after a change. Also for a backup file (1.2.1). Raises ValueError."""
+        new = dict(current)
         if "on" in body:
             if not isinstance(body["on"], bool):
                 raise ValueError("on: true/false")
-            self.settings["on"] = body["on"]
+            new["on"] = body["on"]
         if "hide_house" in body:
             if not isinstance(body["hide_house"], bool):
                 raise ValueError("hide_house: true/false")
-            self.settings["hide_house"] = body["hide_house"]
+            new["hide_house"] = body["hide_house"]
         if "calm" in body:
             if body["calm"] not in bt.CALM:
                 raise ValueError("calm: calm, normal or fast")
-            self.settings["calm"] = body["calm"]
+            new["calm"] = body["calm"]
         if "method" in body:  # 0.32
             if body["method"] not in gl.METHODS:
                 raise ValueError("method: auto, classic or grid")
-            self.settings["method"] = body["method"]
+            new["method"] = body["method"]
         if "build" in body:  # 0.48: the house type is gone – damping is learned; an old client is not refused
-            self.settings.pop("build", None)
+            new.pop("build", None)
         for key, lo, hi in (("cell", 0.5, 2.0), ("garden", 0.0, 40.0)):
             if key in body:
                 v = body[key]
                 if isinstance(v, bool) or not isinstance(v, (int, float)) or not lo <= v <= hi:
                     raise ValueError(f"{key}: {lo} … {hi}")
-                self.settings[key] = round(float(v), 2)
+                new[key] = round(float(v), 2)
         if "moves" in body:
             if body["moves"] not in ("off", "info", "normal"):
                 raise ValueError("moves: off, info or normal")
-            self.settings["moves"] = body["moves"]
+            new["moves"] = body["moves"]
+        return new
+
+    def set_settings(self, body: dict) -> dict:
+        self.settings = self.checked_settings(body, self.settings)
         if "address" in body:
             addr = str(body.get("address") or "").upper()
             if not bt.ADDR.match(addr) or not isinstance(body.get("hidden"), bool):

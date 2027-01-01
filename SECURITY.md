@@ -9,7 +9,7 @@ Please **do not open a public issue**. Use GitHub's private vulnerability report
 - **Least privilege.** The app requests `homeassistant_api` only (read states/registries, write its own `bifrost_*` entities). No `hassio_api`, no host network, no privileged mode, no extra ports – the UI is reachable only through Home Assistant Ingress.
 - **Ingress only.** The web server rejects every client except the Ingress proxy (`172.30.32.2`).
 - **Administrators only.** Every request, also a read, needs an active administrator of Home Assistant. The app takes the user id from the Supervisor (`X-Remote-User-Id`) and the role from the user list of Home Assistant. No user or no answer: refused.
-- **Strict input validation.** All API input is size-limited (4 KB) and checked against allow-lists (entity id pattern, status, category, role). Only bundled static files are served.
+- **Strict input validation.** All API input is size-limited (4 KB; more only for the routes that need it: map, floor plan, backup, at most 24 MB) and checked against allow-lists (entity id pattern, status, category, role). Only bundled static files are served.
 - **Fail closed.** Missing or unavailable data leads to "Unknown", never to "house empty".
 - **CSRF and resource limits.** POST needs JSON plus a custom header; at most 16 parallel connections with a 10 s timeout.
 - **Browser hardening.** Content-Security-Policy, `nosniff`, `no-referrer`, `no-store`; all values are HTML-escaped in the UI.
@@ -25,3 +25,8 @@ Please **do not open a public issue**. Use GitHub's private vulnerability report
 | Token leak through logs | Token never logged; error messages contain no headers |
 | Malicious entity names (XSS) | All names are escaped; CSP blocks external scripts |
 | Private data in the public repository | Examples use invented names; floor plans and scan results are git-ignored; secret scan in CI |
+
+## Updates
+
+Known gaps in packages: critical and high within 7 days, all others within 30 days. A weekly check looks for them.
+Every scanner must first find a planted error (`.github/scripts/security_check.py`). If it does not, the check is red.
