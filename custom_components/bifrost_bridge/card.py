@@ -387,3 +387,12 @@ def accept(msg: dict[str, Any]) -> dict[str, Any]:
     if not out:
         raise CardDataError("map or live expected")
     return out
+
+
+def without_names(live: dict[str, Any]) -> dict[str, Any]:
+    """1.2.1: the live dots for a user who is no administrator: positions stay, names go."""
+    out = dict(live)
+    for key, name in (("people", "Person"), ("ble", ""), ("visitors", "")):
+        rows = live.get(key)
+        out[key] = [{**r, "name": name} for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
+    return out

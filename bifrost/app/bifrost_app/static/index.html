@@ -2057,7 +2057,9 @@ function mcWork(d){var M=V4.mapCol;if(!M){var src=d.map_colors||{};M=V4.mapCol={
   MAPCOL_PRESETS.forEach(function(p){M.own[p]=M.own[p]||{};M.own[p].light=M.own[p].light||{};M.own[p].dark=M.own[p].dark||{};});return M;}
 function mcShadow(M,p){p=p||M.preset;return (M.shadow||{})[p]||((M.presets||{})[p]||{}).shadow||"off";}
 function mcView(M,p){p=p||M.preset;var P=(M.presets||{})[p]||{},o=M.own[p]||{};return {preset:p,shadow:mcShadow(M,p),icon_style:M.icon||"auto",map_style:M.mst||"standard",light:Object.assign({},P.light||{},o.light||{}),dark:Object.assign({},P.dark||{},o.dark||{})};}
-function mcFull(v,s0){var o={};MAPCOL_KEYS.forEach(function(k){o[k]=v[s0][k]||MAPCOL_DEF[s0][k];});return o;}
+/* 1.2.1: only #rrggbb goes into the drawing, everything else becomes the default colour */
+function mcHex(v,k,s0){return /^#[0-9a-fA-F]{6}$/.test(v)?v:MAPCOL_DEF[s0][k];}
+function mcFull(v,s0){var o={};MAPCOL_KEYS.forEach(function(k){o[k]=mcHex(v[s0][k],k,s0);});return o;}
 /* 0.36.8: a bigger map in the chosen colours; the colour you edit lights up, the rest fades – you see at once what you change */
 function mcPreview(o,s0,cur,key,mp){var tile=!!mp;mp=mp||document.documentElement.dataset.mp||"neon";var bg=s0==="dark"?"#0e1220":"#f3f5f9",G=function(k,inner){return '<g data-k="'+k+'"'+(key===k?' class="hit"':"")+'>'+inner+'</g>';};
   return '<figure class="mc-pv'+(cur?" on":"")+(key?" mc-hl":"")+'"><svg viewBox="0 0 200 120" role="img" aria-label="'+esc(t("mc_"+s0))+'"><rect width="200" height="120" rx="10" fill="'+bg+'"/>'+
@@ -2073,7 +2075,7 @@ function mcPreview(o,s0,cur,key,mp){var tile=!!mp;mp=mp||document.documentElemen
     G("motion",'<circle cx="104" cy="82" r="13" fill="'+o.motion+'" fill-opacity=".22"/><circle cx="104" cy="82" r="3.5" fill="'+o.motion+'"/>')+
     G("people",'<circle cx="122" cy="84" r="7" fill="'+o.people+'"/>')+
     '</svg>'+(tile?"":'<figcaption>'+esc(t("mc_"+s0))+(key&&cur?' · '+esc(fmtK("mc_editing",{k:t("mc_"+key)})):"")+'</figcaption>')+'</figure>';}
-function mcPrevHtml(c,sc){return ["light","dark"].filter(function(s0){return V4.mapColBoth!==false||s0===sc;}).sort(function(a){return a===sc?-1:1;}).map(function(s0){var o={};MAPCOL_KEYS.forEach(function(k){o[k]=(c[s0]||{})[k]||MAPCOL_DEF[s0][k];});return mcPreview(o,s0,s0===sc,V4.mcKey);}).join("");}
+function mcPrevHtml(c,sc){return ["light","dark"].filter(function(s0){return V4.mapColBoth!==false||s0===sc;}).sort(function(a){return a===sc?-1:1;}).map(function(s0){var o={};MAPCOL_KEYS.forEach(function(k){o[k]=mcHex((c[s0]||{})[k],k,s0);});return mcPreview(o,s0,s0===sc,V4.mcKey);}).join("");}
 /* 0.36.4: weather and outdoor light – measured values beat the forecast for "time of day" and the rain on the maps */
 var WX_KEYS=["lux","radiation","pv","weather","rain","hail","temp","wind"];
 function weatherCard(d){var cfg=V4.wxCfg||d.weather_cfg||{},op=d.weather_opts||{};
@@ -3510,8 +3512,8 @@ function livePoll(on){if(LIVE_T){clearInterval(LIVE_T);LIVE_T=null;}if(!on)retur
     if(d&&d._delta){if(V4.house!==base||!base||base._v!==d.base)return;if(!liveTouches(d)){base._v=d._v;return;}d=liveApply(base,d);}
     var j=JSON.stringify(d,function(k,v){return k==="now"||k==="_v"?undefined:v;});if(j===V4.liveJson){V4.house._v=d._v;return;}V4.liveJson=j;V4.house=d;render();}).catch(function(){});},(V4.mtab||"live")==="live"?2000:5000);}
 function liveTouches(d){return (d.del||[]).length>0||(d.set||[]).some(function(p){return !(p[0].length===1&&p[0][0]==="now");});}
-function liveApply(base,d){var o=JSON.parse(JSON.stringify(base));(d.set||[]).forEach(function(p){var k=p[0],x=o,i;if(!k.length){o=p[1];return;}for(i=0;i<k.length-1;i++)x=x[k[i]];x[k[k.length-1]]=p[1];});
-  (d.del||[]).forEach(function(k){var x=o,i;for(i=0;i<k.length-1;i++)x=x[k[i]];if(Array.isArray(x))x.splice(k[k.length-1],1);else delete x[k[k.length-1]];});o._v=d._v;return o;}
+function liveApply(base,d){var o=JSON.parse(JSON.stringify(base));(d.set||[]).forEach(function(p){var k=p[0],x=o,i;if(k.indexOf("__proto__")>=0)return;if(!k.length){o=p[1];return;}for(i=0;i<k.length-1;i++)x=x[k[i]];x[k[k.length-1]]=p[1];});
+  (d.del||[]).forEach(function(k){if(k.indexOf("__proto__")>=0)return;var x=o,i;for(i=0;i<k.length-1;i++)x=x[k[i]];if(Array.isArray(x))x.splice(k[k.length-1],1);else delete x[k[k.length-1]];});o._v=d._v;return o;}
 
 /* ---------- Pattern recognition ---------- */
 var TYPEC={block:"var(--blk)",person:"var(--per)",routine:"var(--rou)"},TYPEI={block:"block",person:"person",routine:"routine"};
@@ -3959,7 +3961,7 @@ function outagesCard(){var o=V4.outages;if(!o)return "";var st=o.settings||{};
   if(o.reconstructed)h+='<div class="meta ou-rec">'+ic("clock")+' '+esc(fmtK("ou_rec",{n:o.reconstructed,d:o.reconstructed_from?new Date(o.reconstructed_from).toLocaleDateString(LANG==="de"?"de-CH":"en-GB"):"–"}))+'</div>';
   if(!(o.summary||[]).length)h+='<div class="meta">'+t("ou_none")+'</div>';
   else h+=(o.summary||[]).map(function(r){return '<div class="check"><span class="dot" style="--c:var(--n-violet)"></span><div class="grow"><div><b>'+esc(r.source)+'</b></div><div class="meta">'+esc(fmtK("ou_row",{n:r.n24,m:fmtNum(Math.round(r.s24/6)/10),n7:r.n7,m7:fmtNum(Math.round(r.s7/6)/10),l:r.longest}))+(r.rec?' · '+esc(fmtK("ou_row_rec",{n:r.rec})):"")+'</div></div></div>';}).join("");
-  h+='<details class="phow"><summary>'+t("ou_settings")+'</summary>'+[["min_entities","ou_min",2,50],["window_s","ou_win",2,120],["hold_min","ou_hold",1,60]].map(function(x){return '<label class="meta" style="display:flex;gap:8px;align-items:center;margin:6px 0"><span class="grow">'+esc(t(x[1]))+'<br><small>'+esc(t(x[1]+"_d"))+'</small></span><input class="inp" type="number" style="width:84px" min="'+x[2]+'" max="'+x[3]+'" data-ouset="'+x[0]+'" value="'+(st[x[0]]==null?"":st[x[0]])+'"></label>';}).join("")+'</details>';
+  h+='<details class="phow"><summary>'+t("ou_settings")+'</summary>'+[["min_entities","ou_min",2,50],["window_s","ou_win",2,120],["hold_min","ou_hold",1,60]].map(function(x){return '<label class="meta" style="display:flex;gap:8px;align-items:center;margin:6px 0"><span class="grow">'+esc(t(x[1]))+'<br><small>'+esc(t(x[1]+"_d"))+'</small></span><input class="inp" type="number" style="width:84px" min="'+x[2]+'" max="'+x[3]+'" data-ouset="'+x[0]+'" value="'+(st[x[0]]==null?"":esc(st[x[0]]))+'"></label>';}).join("")+'</details>';
   return h+'</div>';}
 function numbersSetupCard(){var n=V4.numbers;if(!n)return "";var kinds=["power","data","co2","humidity","water"];
   return '<div class="card" id="numCard"><h2>'+t("nu_title")+'</h2><div class="hint">'+t("nu_hint")+'</div>'+

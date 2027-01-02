@@ -26,7 +26,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
 from . import card, diff, ents
-from .const import APP_LINK_UID, CONF_INTERVAL, DOMAIN, ISSUE_API_CHANGED, VERSION
+from .const import APP_LINK_UID, CONF_CARD_NAMES, CONF_INTERVAL, DOMAIN, ISSUE_API_CHANGED, VERSION
 from .entity import expire_tick, shared
 from .entity import publish as publish_entities
 from .ents import row as entity_row
@@ -118,8 +118,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: BifrostBridgeConfigEntr
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BifrostBridgeConfigEntry) -> None:
-    """0.54: removing the bridge also removes its repair message."""
+    """0.54: removing the bridge also removes its repair message. 1.2.1: and the map and the values in memory."""
     ir.async_delete_issue(hass, DOMAIN, ISSUE_API_CHANGED)
+    data = shared(hass)
+    data["card"].update(map=None, live=None)
+    for send in list(data["card"]["subs"]):
+        send({"map": None, "live": None})
+    data["ents"]["rows"].clear()
+    data["ents"]["seen"].clear()
 
 
 def _bridge(hass: HomeAssistant) -> Bridge | None:
@@ -246,6 +252,9 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 @callback
 def ws_entities(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The Bifrost app sends its entities (new values, new entities, entities to remove)."""
+    if not hass.config_entries.async_entries(DOMAIN):
+        _not_loaded(connection, msg)  # 1.2.1: the bridge was removed – keep nothing
+        return
     try:
         rows, remove = ents.accept(msg)
     except ents.EntityDataError as err:
@@ -267,6 +276,9 @@ def ws_entities(hass: HomeAssistant, connection: websocket_api.ActiveConnection,
 @callback
 def ws_card_publish(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The Bifrost app sends the map and/or the live dots; every open card gets them at once."""
+    if not hass.config_entries.async_entries(DOMAIN):
+        _not_loaded(connection, msg)  # 1.2.1: the bridge was removed – keep nothing
+        return
     try:
         data = card.accept(msg)
     except card.CardDataError as err:
@@ -280,14 +292,23 @@ def ws_card_publish(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     connection.send_result(msg["id"])
 
 
+def _names_for_all(hass: HomeAssistant) -> bool:
+    entries = hass.config_entries.async_entries(DOMAIN)
+    return bool(entries) and all(e.options.get(CONF_CARD_NAMES, True) is True for e in entries)
+
+
 @websocket_api.websocket_command({vol.Required("type"): "bifrost_bridge/card_subscribe"})
 @callback
 def ws_card_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Any logged-in user: the map and the live dots, read only. First a snapshot, then each change."""
+    """Any logged-in user: the map and the live dots, read only. First a snapshot, then each change.
+
+    1.2.1: names of people, visitors and Bluetooth devices for all users, or only for administrators when the option is off."""
     st = shared(hass)["card"]
 
     @callback
     def send(data: dict[str, Any]) -> None:
+        if data.get("live") and not connection.user.is_admin and not _names_for_all(hass):
+            data = {**data, "live": card.without_names(data["live"])}
         connection.send_message(websocket_api.event_message(msg["id"], data))
 
     @callback

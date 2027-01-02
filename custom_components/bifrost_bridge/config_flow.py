@@ -1,4 +1,4 @@
-"""Config flow: one instance, no input; the send interval is an option.
+"""Config flow: one instance, no input; the send interval and the names on the card are options.
 
 The bridge needs the Bifrost app, and apps need the Supervisor (Home Assistant OS or Supervised).
 Without the Supervisor the setup stops. Without the app (or with a stopped app) an own step says so and
@@ -17,7 +17,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.core import HomeAssistant, callback
 
 from .appcheck import ADD_REPO_URL, DOCS_URL, MISSING, STOPPED, app_page, find_app
-from .const import CONF_INTERVAL, DOMAIN
+from .const import CONF_CARD_NAMES, CONF_INTERVAL, DOMAIN
 from .diff import DEFAULT_INTERVAL, INTERVALS
 
 LOG = logging.getLogger(__name__)
@@ -91,7 +91,13 @@ class BifrostBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
 class BifrostBridgeOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data={CONF_INTERVAL: float(user_input[CONF_INTERVAL])})
+            return self.async_create_entry(data={CONF_INTERVAL: float(user_input[CONF_INTERVAL]), CONF_CARD_NAMES: bool(user_input[CONF_CARD_NAMES])})
         cur = self.config_entry.options.get(CONF_INTERVAL, DEFAULT_INTERVAL)
-        schema = vol.Schema({vol.Required(CONF_INTERVAL, default=str(cur)): vol.In([str(i) for i in INTERVALS])})
+        names = bool(self.config_entry.options.get(CONF_CARD_NAMES, True))
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_INTERVAL, default=str(cur)): vol.In([str(i) for i in INTERVALS]),
+                vol.Required(CONF_CARD_NAMES, default=names): bool,
+            }
+        )
         return self.async_show_form(step_id="init", data_schema=schema)

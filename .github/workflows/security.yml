@@ -1,0 +1,52 @@
+# The same security check for every project. The scripts come from the shared template.
+# Actions are pinned to a commit hash. Dependabot keeps them up to date.
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1" # every Monday: new gaps in packages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install the scanners (fixed versions, checksums)
+        run: |
+          python -m pip install --disable-pip-version-check --quiet \
+            semgrep==1.189.0 bandit==1.9.4 pip-audit==2.10.1 zizmor==1.33.1
+          bin="$RUNNER_TEMP/bin" && mkdir -p "$bin" && cd "$bin"
+          GL=8.30.1
+          TH=3.101.0
+          curl -sSfL -o gl.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GL}/gitleaks_${GL}_linux_x64.tar.gz"
+          curl -sSfL -o th.tgz "https://github.com/trufflesecurity/trufflehog/releases/download/v${TH}/trufflehog_${TH}_linux_amd64.tar.gz"
+          sha256sum -c - <<'SUMS'
+          551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gl.tgz
+          6e23e5a51c4be627243c31300c3b00f0aa8582d8de691c6be1d0a0b4e4108b67  th.tgz
+          SUMS
+          tar xzf gl.tgz gitleaks && tar xzf th.tgz trufflehog
+          echo "$bin" >> "$GITHUB_PATH"
+
+      # Every scanner must find a planted error and read real files. If not, this step is red.
+      - name: Security check
+        run: python .github/scripts/security_check.py

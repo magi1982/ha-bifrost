@@ -24,10 +24,12 @@
       "init": {
         "title": "Bifrost Bridge",
         "data": {
-          "interval": "Send interval (seconds)"
+          "interval": "Send interval (seconds)",
+          "card_names": "Names on the card for all users"
         },
         "data_description": {
-          "interval": "0.5 s is the default. 0.25 s is faster and uses a little more CPU."
+          "interval": "0.5 s is the default. 0.25 s is faster and uses a little more CPU.",
+          "card_names": "Off: only administrators see the names of people and Bluetooth devices. Other users see the dots without names."
         }
       }
     }

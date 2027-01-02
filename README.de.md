@@ -170,6 +170,8 @@ Die Bridge liest Bluetooth nur, trägt die Entitäten von Bifrost und sendet nic
 
 **Option:** *Sendeintervall* – 0,5 s (Standard) oder 0,25 s. Ein kürzeres Intervall bewegt die Punkte schneller und braucht etwas mehr CPU.
 
+**Option:** *Namen auf der Karte für alle Benutzer* – ein (Standard). Aus: Nur Administratoren sehen auf der Dashboard-Karte die Namen von Personen, Besuchern und Bluetooth-Geräten. Andere Benutzer sehen die Punkte ohne Namen.
+
 **Wie Daten aktualisiert werden:** Die Bridge liest im Sendeintervall die Bluetooth-Listen aller Gateways in Home Assistant. Sie macht das nur, solange die Bifrost-App verbunden ist. Sie sendet nur die Änderungen. Die App schickt ihre Entitäten selbst; nichts wird abgefragt.
 
 **Anwendungsfälle:** Bluetooth-Ortung mit jedem Gateway im Haus; die Entitäten von Bifrost (zum Beispiel `sensor.bifrost_home_status`) für Automationen; die Dashboard-Karte `custom:bifrost-floor-card`.

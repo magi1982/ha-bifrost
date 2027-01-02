@@ -23,7 +23,7 @@ NAME_OK = re.compile(r"^[\w .,&'()+/\-–!:@®™]{1,80}$", re.UNICODE)
 def _get(name: str, src: str | None) -> str:
     if src:
         return (Path(src) / Path(FILES[name]).name).read_text(encoding="utf-8")
-    with urllib.request.urlopen(BASE + FILES[name], timeout=30) as r:  # noqa: S310 – fixed https URL  # nosec B310
+    with urllib.request.urlopen(BASE + FILES[name], timeout=30) as r:  # noqa: S310 – fixed https URL  # nosec B310 – fixed https URL
         return r.read().decode("utf-8")
 
 

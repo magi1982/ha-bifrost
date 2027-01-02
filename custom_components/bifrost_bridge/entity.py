@@ -50,6 +50,8 @@ class BifrostEntity(Entity):
 
     _attr_should_poll = False
     _attr_has_entity_name = True
+    # 1.2.1: these two change with every message; the history of Home Assistant does not need them
+    _unrecorded_attributes = frozenset({"updated_at", "valid_until"})
 
     def __init__(self, hass: HomeAssistant, row: dict[str, Any]) -> None:
         self.hass = hass

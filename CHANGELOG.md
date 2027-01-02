@@ -2,6 +2,18 @@
 
 All notable changes to Bifrost are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] – 2027-01-01
+
+### Security
+- **Restore checks more.** Bifrost checks colours, weather, alarm, Bluetooth and outage settings of a backup file like a change in the app. A file with a wrong value changes nothing. Before, some wrong values could stop the next start of the app.
+- **Map colours.** The preview of the map colours takes only real colour values.
+- **Requests.** Bifrost refuses a request with a negative block size.
+
+### Privacy
+- **Names on the dashboard card.** New bridge option *Names on the card for all users* (on, as before). Switch it off: then only administrators see the names of people, visitors and Bluetooth devices. Other users see the dots without names.
+- The bridge deletes the map, the live dots and the values from memory when you remove it.
+- Home Assistant no longer records the time stamps `updated_at` and `valid_until`. The history stays smaller.
+
 ## [1.2.0] – 2026-12-28
 
 ### Added

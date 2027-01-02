@@ -67,7 +67,7 @@ class HAClient:
         req.add_header("Authorization", f"Bearer {self._token}")
         req.add_header("Content-Type", "application/json")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310 – scheme checked above  # nosec B310
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:  # noqa: S310 – scheme checked above  # nosec B310 – scheme checked above
                 raw = resp.read()
         except Exception as err:  # noqa: BLE001
             raise HAError(f"{method} {path} failed: {type(err).__name__}") from None
